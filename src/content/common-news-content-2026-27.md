@@ -225,7 +225,7 @@ Szeretettel várunk benneteket **december 9-én (szerdán) 16:30-kor** kezdődő
 
 Nyílt órát tart a leendő 1. osztályos osztályfőnök  
 **Erdélyi Marian**  
-2027\. január 14. 8:00 
+2026\. december 15. 8:00 
 
 *Várjuk a leendő első osztályos szülőket!*
 
