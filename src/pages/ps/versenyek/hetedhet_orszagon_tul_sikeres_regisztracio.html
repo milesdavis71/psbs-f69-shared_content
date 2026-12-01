@@ -1,0 +1,31 @@
+---
+layout: two_columns_ps
+school: ps
+---
+<div class="cell medium-9 medium-cell-block-y">
+    <p id="registration-test-notice" class="callout warning" hidden>Helyi teszt: az adatokat csak a tesztmappába mentettük, e-mailt nem küldtünk.</p>
+    <script>
+        if (new URLSearchParams(location.search).get('teszt') === '1') {
+            document.getElementById('registration-test-notice').hidden = false;
+        }
+    </script>
+    <h4 class="text-center">Sikeres regisztráció <br>
+        <hr style="margin: 0.4rem 0.3rem;">
+        <small>Köszönjük a jelentkezést!</small>
+    </h4>
+    <p class="text-center">Sikeres regisztráció esetén megerősítő e-mailt küldünk a megadott e-mail címére.</p>
+    <p></p>
+    <div class="grid-container">
+        <div class="grid-x grid-margin-x">
+            <div class="cell auto"></div>
+            <div class="cell large-9">
+                <p class="text-center">
+                    <img src="{{root}}assets/img/ps/tanulók.jpg" alt="">
+                </p>
+            </div>
+            <div class="cell auto"></div>
+        </div>
+    </div>
+    <p></p>
+    {{>vissza}}
+</div>

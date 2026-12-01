@@ -76,13 +76,14 @@ gulp.task(
         clean,
         sassBuild,
         verifyCss,
-        gulp.parallel(pages, javascript, images, copy, routing),
+        syncGalleries,
+        gulp.parallel(pagesSchool, javascript, images, copy, routing),
         styleGuide
     )
 )
 
 // Build the site, run the server, and watch for file changes
-gulp.task('default', gulp.series('build', server, watch))
+gulp.task('default', gulp.series('build', server, watchSchool))
 
 // Delete the "dist" folder
 // This happens every time a build starts
@@ -93,8 +94,11 @@ function clean(done) {
 // Copy files out of the assets folder
 // This task skips over the "img", "js", and "scss" folders, which are parsed separately
 function copy() {
+    // Registration handlers belong exclusively to Petofi. Runtime data must
+    // never be deployed from source (or overwrite existing registrations).
+    const assets = require('./scripts/school-assets.cjs')(PATHS.assets, currentSchool)
     return mergeStream(
-        gulp.src(PATHS.assets).pipe(gulp.dest(PATHS.dist + '/assets')),
+        gulp.src(assets, { dot: true }).pipe(gulp.dest(PATHS.dist + '/assets')),
         gulp.src('node_modules/pdfjs-dist/legacy/build/{pdf.min.js,pdf.worker.min.js}')
             .pipe(gulp.dest(PATHS.dist + '/assets/pdf-viewer')),
         gulp.src('node_modules/pdfjs-dist/{cmaps,standard_fonts}/**/*', { base: 'node_modules/pdfjs-dist' })
@@ -233,7 +237,9 @@ function javascript() {
 // In production, the images are compressed
 function images() {
     return gulp
-        .src('src/assets/img/**/*')
+        .src(currentSchool === 'ps'
+            ? 'src/assets/img/**/*'
+            : ['src/assets/img/**/*', '!src/assets/img/versenyek/**', '!src/assets/img/ps/versenyek/**', '!src/assets/img/ps/tanulók.jpg'])
         .pipe(
             $.if(
                 PRODUCTION,
@@ -254,14 +260,16 @@ function images() {
 }
 
 // Start a server with BrowserSync to preview the site in
-function server(done) {
+async function server() {
+    const registration = require('./scripts/registration-dev.cjs')
+    const phpMiddleware = await registration.start(currentSchool, PATHS.dist)
     browser.init(
         {
             server: PATHS.dist,
             port: PORT,
-            middleware: [cleanUrlMiddleware],
+            middleware: [phpMiddleware, cleanUrlMiddleware],
         },
-        done
+        () => {}
     )
 }
 
@@ -441,7 +449,8 @@ function watchSchool() {
     )
 }
 
-gulp.task('watch', watch)
+gulp.task('watch', watchSchool)
+gulp.task('copy', copy)
 
 // Register school-specific build tasks
 SCHOOLS.forEach((school) => {

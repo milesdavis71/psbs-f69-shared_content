@@ -11,3 +11,4 @@ copilot-instructions.md
 .frontmatter/runtime/
 /src/data/gallery_events.yml
 /src/data/gallery_state.json
+/petofi-registration-data/

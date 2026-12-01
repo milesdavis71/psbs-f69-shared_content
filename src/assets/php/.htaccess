@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(csv|log)$">
+    Require all denied
+</FilesMatch>

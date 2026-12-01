@@ -1,0 +1,37 @@
+{{#schoolData "ps" "jarasi_versenyek"}}
+<style>
+#jarasi-verseny td {
+    padding: 0.4rem;
+    line-height: 1.3rem;
+}
+</style>
+<div class="grid-x grid-margin-x">
+    <div class="cell auto"></div>
+    <div class="cell small-12 large-8">
+        <table id="jarasi-verseny">
+            <tr>
+                <td><strong>A verseny
+                        időpontja:</strong></td>
+                <td>{{datum}}</td>
+            </tr>
+            <tr>
+                <td><strong>Helyszíne:</strong></td>
+                <td>{{helyszin}}<br>{{cim}}<br>
+                    Tel.: <a href="tel:{{telegybe}}">{{tel}}</a> <br>
+                    <a href="mailto:{{mail}}">{{mail}}</a>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Eredményhirdetés:</strong></td>
+                <td>{{eredmenyhirdetes}}<br>{{eredmenyhirdetes_helyszin}}</td>
+            </tr>
+        </table>
+    </div>
+    <div class="cell auto"></div>
+</div>
+<p class="data-magellan">A hozzájáruló nyilatkozatokat <strong>{{nevezeshatarido}}</strong> kérjük feltölteni a honlapunkon található<br>
+    <i> <a href="{{@root.root}}versenyek/{{@root.regsiteurl}}.html">{{@root.regsitename}}</a></i><br>
+    oldalunkra.
+</p>
+<p><a href=""></a></p>
+{{/schoolData}}
