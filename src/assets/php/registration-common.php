@@ -2,15 +2,55 @@
 // Server-side validation remains mandatory even when the browser validates.
 function registration_error($status, $message) {
     http_response_code($status);
+    if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        exit(json_encode(['ok' => false, 'message' => $message], JSON_UNESCAPED_UNICODE));
+    }
     header('Content-Type: text/plain; charset=utf-8');
     exit($message);
 }
 
+// The local configuration file lives next to the PHP handlers on the server.
+// A development server may point elsewhere (REGISTRATION_CONFIG_FILE) so the
+// source copy stays out of the build output and never reaches the hosting.
+function registration_config_file()
+{
+    $file = getenv('REGISTRATION_CONFIG_FILE');
+    if (!is_string($file) || trim($file) === '') $file = __DIR__ . '/storage-config.local.php';
+    return $file;
+}
+
+function registration_config() {
+    $file = registration_config_file();
+    $config = is_file($file) ? require $file : [];
+    return is_array($config) ? $config : [];
+}
+
+function registration_log($event, $details = []) {
+    $line = json_encode(['time' => gmdate('c'), 'event' => $event] + $details, JSON_UNESCAPED_UNICODE) . "\n";
+    if (@file_put_contents(registration_data_dir() . '/operations.jsonl', $line, FILE_APPEND | LOCK_EX) === false) {
+        error_log('Petofi registration: cannot write operations log (' . $event . ')');
+    }
+}
+
 function registration_data_dir() {
-    $dir = getenv('REGISTRATION_DATA_DIR') ?: dirname(__DIR__, 3) . '/petofi-registration-data';
-    if (!is_dir($dir) && !mkdir($dir, 0700, true)) {
+    $dir = getenv('REGISTRATION_DATA_DIR');
+    if (!$dir) {
+        $configFile = registration_config_file();
+        $config = is_file($configFile) ? require $configFile : [];
+        if (!is_array($config) || ($config['web_storage_verified'] ?? false) !== true) {
+            registration_error(503, 'Az adattároló védelmének ellenőrzése és engedélyezése még szükséges. Kérjük, jelezze az iskolának.');
+        }
+        $dir = __DIR__ . '/private';
+        if (!is_file($dir . '/.htaccess')) {
+            registration_error(503, 'Az adattároló védelmi fájlja hiányzik. Kérjük, jelezze az iskolának.');
+        }
+    }
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
         registration_error(500, 'Az adattároló nem elérhető. Kérjük, jelezze az iskolának.');
     }
+    if (!is_writable($dir)) registration_error(500, 'Az adattároló nem írható. Kérjük, jelezze az iskolának.');
     return $dir;
 }
 

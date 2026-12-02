@@ -1,0 +1,1 @@
+STORAGE PROTECTION TEST: this text must NOT be visible through the website.

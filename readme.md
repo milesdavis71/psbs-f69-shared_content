@@ -38,11 +38,34 @@ Tesztoldalak: `/versenyek/hetedhet_orszagon_tul_regisztracio` és
 `/versenyek/szep_beszed_regisztracio`.
 
 Éles környezetben továbbra is PHP és működő `mail()` szolgáltatás szükséges.
-A CSV-k és feltöltések alapértelmezésben a webgyökér **melletti**
-`petofi-registration-data` mappába kerülnek, amelyhez a PHP-folyamatnak írási
-jog kell. A `REGISTRATION_DATA_DIR` szerveroldali környezeti változóval más,
-nyilvánosan nem elérhető könyvtár adható meg. A korábbi CSV-ket szükség esetén
-ide kell áthelyezni; a build nem migrál éles adatot. A `REGISTRATION_DEV`
+A CSV-k és feltöltések alapértelmezésben a `www/assets/php/private` mappába
+kerülnek, amelyhez a PHP-folyamatnak írási jog kell. A mappa `.htaccess`
+fájlja Apache 2.4 alatt minden webes hozzáférést tilt, az almappákra is.
+
+Első éles beállítás:
+1. Töltsd fel a PHP-fájlokat és a `private` mappát a rejtett `.htaccess` fájllal együtt.
+2. Nyisd meg az éles `/assets/php/private/access-check.txt` címet. **HTTP 403**
+   választ kell kapni; a tesztszöveg nem jelenhet meg. A 404 vagy 500 önmagában
+   nem igazolja a megfelelő védelmet. Ha nincs 403, a szolgáltatóval kell
+   beállíttatni a teljes könyvtár webes tiltását. A helyi PHP-kiszolgálóval
+   ez az Apache-védelem nem tesztelhető.
+3. Csak sikeres ellenőrzés után másold a szerveren a `storage-config.example.php`
+   fájlt `storage-config.local.php` névre (az `assets/php` mappán belül), és
+   állítsd benne a `web_storage_verified` értékét `true`-ra.
+   Enélkül a program nem ment az új helyre.
+4. Küldj be egy próbaregisztrációt, majd FTP-n ellenőrizd a CSV-t.
+
+A helyi konfiguráció és a mentett adatok nem részei a buildnek. Telepítéskor
+**ne töröld** a szerveren a `private` mappát vagy a `storage-config.local.php`
+fájlt; a tükröző feltöltés törlési szabályaiból is zárd ki őket.
+A `src/assets/php/storage-config.local.php` a helyi fejlesztői kiszolgáló
+konfigurációja: a `dist`-be szándékosan nem kerül, hogy titok ne jusson a
+tárhelyre. A fejlesztői PHP a `REGISTRATION_CONFIG_FILE` környezeti változóval
+olvas be helyette, ezért a `src` lévő példány a helyi tesztben is érvényesül.
+A `REGISTRATION_DATA_DIR` környezeti változó továbbra is használható külön,
+nyilvánosan nem elérhető könyvtárhoz; ez felülírja az alapértelmezést.
+A helyi tesztelés változatlanul a `.cache/registration-dev` mappát használja.
+A korábbi CSV-ket szükség esetén kézzel kell áthelyezni; a build nem migrál éles adatot. A `REGISTRATION_DEV`
 változót éles környezetben ne állítsd `1` értékre. A forrásbeli CSV-k és
 feltöltések nem kerülnek a distbe, így nem írják felül a jelentkezéseket.
 Feltöltéshez a PHP `fileinfo` kiterjesztése szükséges; a PHP
@@ -51,6 +74,66 @@ Feltöltéshez a PHP `fileinfo` kiterjesztése szükséges; a PHP
 
 Ellenőrzés: `node --test tests/registration.test.cjs` (telepített PHP-val).
 A teszt ideiglenes könyvtárban dolgozik, e-mailt nem küld.
+
+### Feltöltés és levelek: üzemeltetés
+
+A feltöltő az `upload.php` végponttól lekéri a tényleges PHP-méretkorlátot.
+Több kijelölt fájlt egymás után küld, fájlonkénti eredménnyel és folyamatjelzővel.
+A korlát a 10 MB, az `upload_max_filesize` és a multipart fejlécnek helyet hagyó
+`post_max_size` közül a legkisebb. A PHP-n kívüli proxy/tárhely korlátja ennél
+szigorúbb lehet. A tárhely alapbeállítása gyakran kisebb a program 10 MB-os plafonjánál.
+10 MB-os fájlokhoz a szolgáltatónál például `upload_max_filesize=10M`,
+`post_max_size=12M`, bekapcsolt `file_uploads` és `fileinfo`, írható ideiglenes
+könyvtár és írható `private/uploads` szükséges. A program nem írja át a php.ini-t.
+
+Hibakódok: `POST_LIMIT` / `PHP_FILE_LIMIT` = méretkorlát;
+`TEMP_DIRECTORY` / `TEMP_WRITE` = tárhely ideiglenes könyvtára;
+`FILEINFO_MISSING` = hiányzó PHP-kiegészítő;
+`UPLOAD_DIRECTORY` = nem írható végleges könyvtár;
+`FILE_TYPE` = eltérő vagy tiltott fájltípus;
+`MOVE_FAILED` / `METADATA_WRITE` = végleges mentési hiba.
+A hibakódot lehet továbbítani az üzemeltetőnek, személyes adat nélkül.
+
+A fájlok véletlen azonosítós néven maradnak a `private/uploads` alatt.
+Mellettük az azonos nevű `.json` őrzi az eredeti fájlnevet, versenyt, méretet,
+fájltípust és UTC időpontot. A kitöltő a fájlnévben adja meg a versenyző nevét.
+A JSON is személyes adatot tartalmazhat: a nyilatkozattal együtt kezelendő és törlendő.
+A feltöltés nem kerül naplózásra: a mentett fájl és a mellette lévő `.json`
+a feltöltés egyetlen nyilvántartása. A levélküldési események továbbra is a
+védett `private/operations.jsonl` naplóba kerülnek; a napló nem tartalmaz
+levéltörzset, címzettlistát vagy jelszót.
+
+A `storage-config.local.php` nem része a buildnek, ezért a `dist/assets/php`
+mappába nem kerül. Az éles példányt a szerveren kell létrehozni a
+`storage-config.example.php` alapján; a `src` lévő példány csak a helyi
+fejlesztői kiszolgálóhoz tartozik.
+
+A PHPMailer 7.3.0 a `src/assets/php/vendor/phpmailer` alatt található,
+hivatalos forrás: https://github.com/PHPMailer/PHPMailer/releases/tag/v7.3.0
+A licenc a könyvtárban van. Alapból a már működő tárhelyi `mail()`-t használja.
+SMTP-re a **szerveren lévő** `storage-config.local.php` `mail` beállításaival
+lehet váltani; teljes minta a `storage-config.example.php` fájlban található.
+Használd a szolgáltató által engedélyezett feladót. SMTP-jelszó ne kerüljön Gitbe.
+A régi, csak `web_storage_verified` kulcsot tartalmazó konfiguráció is működik.
+A szervezők külön-külön kapnak levelet; a jelentkező címe Reply-To-ként szerepel.
+A felelősök e-mail-címei a `mese.php` és a `proza.php` fájl tetején lévő
+`ig`, `ighely`, `alsos_felelos` és `felsos_felelos` konstansokban vannak.
+Az üresen hagyott konstans kimarad a címzettlistából, így a még kitöltendő
+`alsos_felelos` nem küld levélnek hibás címre.
+A `mail_accepted` naplóbejegyzés a továbbítás átvételét jelenti, nem a kézbesítést.
+Küldési hibánál `mail_failed` kerül a naplóba, és a sikeroldal figyelmeztet:
+a jelentkezés elmentve, újraregisztrálás nem szükséges. Automatikus újraküldés nincs.
+Helyi tesztben a `.cache/registration-dev/mail-preview/*.eml` fájlokat
+levelezőprogrammal meg lehet nyitni, hálózati küldés nincs.
+
+Frissítéskor az egész `dist/assets/php` könyvtárat (a `vendor` almappával)
+és az új `dist/versenyek` oldalakat töltsd fel. **A távoli `private` tartalmát
+és `storage-config.local.php` fájlt ne töröld vagy írd felül.**
+Ezután próbaként tölts fel egy kis PDF-et, és ellenőrizd a hozzá tartozó JSON-t.
+A tárhelyre nincs automatizált telepítés vagy távoli jogosultságellenőrzés.
+
+Teljes célzott ellenőrzés:
+`node --test tests/registration.test.cjs tests/registration-storage.test.cjs tests/upload-ui.test.cjs`.
 
 A CSV megmaradt; adatbázisra átállás nem történt. Lehetséges következő lépés
 a nyilvános webgyökéren kívüli SQLite-adatbázis, CSV-exporttal és belépéshez

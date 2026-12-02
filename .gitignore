@@ -12,3 +12,8 @@ copilot-instructions.md
 /src/data/gallery_events.yml
 /src/data/gallery_state.json
 /petofi-registration-data/
+/src/assets/php/storage-config.local.php
+/src/assets/php/private/*.csv
+/src/assets/php/private/uploads/
+/src/assets/php/private/mail-preview/
+/src/assets/php/private/*.jsonl

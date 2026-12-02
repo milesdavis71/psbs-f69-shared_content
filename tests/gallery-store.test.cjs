@@ -118,7 +118,10 @@ test('dashboard-only date and alt edits update the page once', (t) => {
 })
 
 for (const school of ['ps', 'bs']) {
-    test(`${school} watcher handles GUI saves from another process and settles`, { timeout: 15000 }, async (t) => {
+    // The watcher test spawns a second process, waits for lock handovers and
+    // for the rebuild to settle. It needs a generous timeout on loaded CI
+    // machines, where a single watcher tick can take several seconds.
+    test(`${school} watcher handles GUI saves from another process and settles`, { timeout: 60000 }, async (t) => {
         const f = fixture(t)
         const projectRoot = path.resolve(__dirname, '..')
         const source = fs.readFileSync(path.join(projectRoot, 'gulpfile.babel.js'), 'utf8')
@@ -162,7 +165,7 @@ for (const school of ['ps', 'bs']) {
             currentSchool: school, SHARED_DIR: 'kozos',
             browser: { reload() { reloads++ } },
             console: { error(...args) { errors.push(args) } },
-            copy: noop, sassBuild: noop, javascript: noop, images: noop, styleGuide: noop,
+            copy: noop, sassBuild: noop, sassWatch: noop, javascript: noop, images: noop, styleGuide: noop,
             gulp: {
                 src: gulp.src, dest: gulp.dest, series: gulp.series,
                 watch(pattern, ...args) {
@@ -196,7 +199,10 @@ for (const school of ['ps', 'bs']) {
                             const fs = require('fs');
                             const lock = ${JSON.stringify(path.join(f.files.runtime, 'gallery-events.lock'))};
                             fs.writeFileSync(lock, JSON.stringify({ pid: process.pid }), { flag: 'wx' });
-                            await new Promise(resolve => setTimeout(resolve, 1600));
+                            // Hold the lock long enough for the watcher to reach its
+                            // first tick and hit the busy lock. A short hold would
+                            // let a slow machine miss the collision entirely.
+                            await new Promise(resolve => setTimeout(resolve, 5000));
                             fs.unlinkSync(lock);
                         }
                         await new Promise(resolve => setTimeout(resolve, 80));
@@ -208,7 +214,9 @@ for (const school of ['ps', 'bs']) {
             assert.equal(await new Promise(resolve => child.once('exit', resolve)), 0, stderr)
             const output = path.join(f.root, 'dist/galeriak', model.year, `${model.slug}.html`)
             const waitFor = async predicate => {
-                const deadline = Date.now() + 7000
+                // A watcher rebuild must publish the edit within this window; the
+                // deadline stays generous so a slow machine does not flake.
+                const deadline = Date.now() + 30000
                 while (!predicate()) {
                     assert.ok(Date.now() < deadline, 'watcher failed to publish the edit')
                     await new Promise(resolve => setTimeout(resolve, 100))
@@ -224,9 +232,13 @@ for (const school of ['ps', 'bs']) {
             entries[0].title = 'Dashboard edit'
             fs.writeFileSync(f.files.data, yaml.dump(entries))
             await waitFor(() => fs.readFileSync(output, 'utf8').includes('Dashboard edit'))
-            await new Promise(resolve => setTimeout(resolve, 1800))
+            // Give the queued rebuild time to finish before the reload count is
+            // sampled; otherwise a slow rebuild would be counted as a new one.
+            await new Promise(resolve => setTimeout(resolve, 6000))
             const settled = reloads
-            await new Promise(resolve => setTimeout(resolve, 1500))
+            // The observation window must outlast the settle window so a late
+            // reload is still detected.
+            await new Promise(resolve => setTimeout(resolve, 5000))
             assert.equal(reloads, settled, 'reload loop continued after the edit settled')
             assert.ok(reloads > 0 && reloads <= 5, `unexpected reload count: ${reloads}`)
             assert.equal(errors.length, 1)

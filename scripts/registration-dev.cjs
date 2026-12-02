@@ -36,9 +36,17 @@ async function start(school, dist, options = {}) {
         await new Promise(resolve => probe.close(resolve))
         const data = path.resolve(options.dataDir || '.cache/registration-dev')
         fs.mkdirSync(data, { recursive: true })
+        // The source configuration stays out of dist, so the development server
+        // points the PHP handlers at the source copy explicitly.
+        const configFile = path.resolve(options.configFile || 'src/assets/php/storage-config.local.php')
         child = spawn(process.env.PHP_BINARY || 'php', ['-S', `127.0.0.1:${port}`, '-t', path.resolve(dist)], {
             windowsHide: true,
-            env: { ...process.env, REGISTRATION_DEV: '1', REGISTRATION_DATA_DIR: data },
+            env: {
+                ...process.env,
+                REGISTRATION_DEV: '1',
+                REGISTRATION_DATA_DIR: data,
+                REGISTRATION_CONFIG_FILE: configFile,
+            },
             stdio: ['ignore', 'ignore', 'pipe'],
         })
         available = await new Promise(resolve => {

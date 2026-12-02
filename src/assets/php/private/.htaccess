@@ -1,0 +1,2 @@
+# Apache 2.4: deny every file, including CSVs and uploaded declarations.
+Require all denied
