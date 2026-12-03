@@ -2,17 +2,16 @@
 require_once __DIR__ . '/registration-mailer.php';
 
 // A verseny felelőseinek e-mail-címei. Az üresen hagyott érték kimarad a címzettlistából.
-const ig = 'admin@petofiszeged.hu';
+const admin = 'admin@petofiszeged.hu';
+const ig = 'igazgato@petofiszeged.hu';
 const ighely = 'madaraszviki@gmail.com';
-const alsos_felelos = ''; // Kitöltendő: az alsó felelős e-mail-címe.
-const felsos_felelos = 'berkorita22@gmail.com';
+const alsos_felelos = 'szabo.adrienne21@gmail.com';
 
 registration_accept('osztaly', 'cimlista_mese.csv');
 $message1 = '';
 $message2 = '';
 
-
-$to = implode(', ', array_filter([ig, ighely, alsos_felelos, felsos_felelos])); // a felelősök e-mail-címei
+$to = implode(', ', array_filter([admin, ig, ighely, alsos_felelos])); // a felelősök e-mail-címei
 $from = $_POST['email']; // this is the sender's Email address
 
 // Tanuló
@@ -31,9 +30,8 @@ $vez_nev_kapcs = $_POST['vez_nev_kapcs'];
 $ker_nev_kapcs = $_POST['ker_nev_kapcs'];
 $email = $_POST['email'];
 
-
 $subject = "Új jelentkező | mesemondó verseny ";
-$subject2 = "Sikeres jelentkezés a járási mesemondó versenyre";
+$subject2 = "Sikeres jelentkezés a „Hetedhét országon túl…” mesemondó versenyre";
 
 $message1 .= "<p><strong>Versenyző neve:</strong> " . $vez_nev_tan . " " . $ker_nev_tan . "</p>";
 $message1 .= "<p><strong>Mese címe:</strong> " . $mese_cime . "</p>";
@@ -43,14 +41,11 @@ $message1 .= "<p><strong>Felkészítő pedagógus:</strong> " . $vez_nev_ped . "
 $message1 .= "<p><strong>Kapcsolattartó:</strong> " . $vez_nev_kapcs . " " . $ker_nev_kapcs . "</p>";
 $message1 .= "<p><strong>Kapcsolattartó e-mail címe:</strong> " . $email . "</p>";
 
-
-
 $message2 .= "<html><body>";
 $message2 .= "<h4>Kedves " . $vez_nev_kapcs . " " . $ker_nev_kapcs . "!</h4>";
-$message2 .= "<p>A Szegedi Petőfi Sándor Általános Iskola „Hetedhét országon túl…” járási mesemondó versenyére megérkezett jelentkezése, a következő adatokkal:<p>";
+$message2 .= "<p>A Szegedi Petőfi Sándor Általános Iskola „Hetedhét országon túl…” mesemondó versenyére megérkezett jelentkezése, a következő adatokkal:<p>";
 $message2 .= '<table>&nbsp;</table>';
 $message2 .= '<table rules="all" style="border-color: #666;" cellpadding="20">';
-// $message2 .= "<tr style='background: #eee;'><td><strong>Érdeklődő:</strong></td><td>" . $_POST['name'] . "</td></tr>";
 $message2 .= "<tr><td><strong>Versenyző neve:</strong></td><td>" . $vez_nev_tan . " " . $ker_nev_tan . "</td></tr>";
 $message2 .= "<tr><td><strong>Mese címe:</strong></td><td>" . $mese_cime . "</td></tr>";
 $message2 .= "<tr><td><strong>Iskola:</strong></td><td>" . $iskola_neve . "</td></tr>";
@@ -64,16 +59,10 @@ $message2 .= "<p><em>Iskola vezetőség</em><p>";
 $message2 .= "</body></html>";
 
 $organizerMailOk = registration_send_mail($to, $subject, $message1, $from);
+// $organizerMailOk = true;
 $confirmationMailOk = registration_send_mail($from, $subject2, $message2);
 $mailWarning = !$organizerMailOk || !$confirmationMailOk;
 
-// címlista készítése
-
-
-//visszaírányít egy oldalra, fontos, hogy ezután a sor után ne írj semmit
+// Redirect after saving the registration and sending emails.
 header("Location: /versenyek/hetedhet_orszagon_tul_sikeres_regisztracio" . (getenv("REGISTRATION_DEV") === "1" ? "?teszt=1" : ($mailWarning ? "?email=failed" : "")), true, 303);
 exit;
-
-/* ?>
-<meta http-equiv="refresh" content="0; url=<?echo $thankyou;?>"">
-<?php */

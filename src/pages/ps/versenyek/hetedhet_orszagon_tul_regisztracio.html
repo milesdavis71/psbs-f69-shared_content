@@ -3,16 +3,12 @@ layout: two_columns_ps
 school: ps
 helyi_urlapteszt: false
 regsitename: Hozzájáruló nyilatkozat letöltése és feltöltése a „Hetedhét országon túl…” járási mesemondó versenyre
-regsiteurl: hetedhet_orszagon_tul_nyilatkozat_feltoltes
+uploadsiteurl: hetedhet_orszagon_tul_nyilatkozat_feltoltes
+uploadsitetext: petofiszeged.edu.hu/versenyek/hetedhet_orszagon_tul_nyilatkozat_feltoltes
 versenyzotipus: mesemondókat
 ---
 
 <div class="cell medium-9 medium-cell-block-y">
-    <!-- <script>
-    Abide.defaults.patterns.alpha = '/^[a-zéáűíőúöüóA-ZÉÁŰŐÚÖÜÓ]+$/';
-    Abide.defaults.patterns.alpha_numeric = '/^[a-zéáűíőúöüóA-ZÉÁŰŐÚÖÜÓ]+$/';
-  </script> -->
-    <!-- jarasi_mesemondo_verseny -->
     <p class="text-center">
         <img
             src="{{root}}assets/img/ps/versenyek/jarasi_mesemondo_verseny.jpg"
@@ -25,7 +21,7 @@ versenyzotipus: mesemondókat
         "jarasi_versenyek"}}{{tanev}}{{/schoolData}}
         <hr style="margin: 0.5rem 0.4rem" />
     </h4>
-    {{> md_7ed7_orsz_tul_reg_content}} {{> jarasi_versenyek_jelentkezes_kozos1}}
+    {{{mdFile "ps-verseny-hetedhet"}}} {{> jarasi_versenyek_jelentkezes_kozos1}}
     <div class="callout">
         <form
             data-abide

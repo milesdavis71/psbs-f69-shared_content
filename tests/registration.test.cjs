@@ -79,7 +79,7 @@ test('Petofi PHP: validation, CSV persistence, local redirect and private files'
         const csv = fs.readFileSync(path.join(dataDir, `cimlista_${kind}.csv`), 'utf8')
         assert.match(csv, /"'=1\+1; teszt"/)
         assert.match(csv, /test@example.invalid/)
-        assert.equal(fs.readFileSync(path.join(dist, 'assets/php', `cimlista_${kind}.csv`), 'utf8'), '')
+        assert.equal(fs.existsSync(path.join(dist, 'assets/php', `cimlista_${kind}.csv`)), false)
     }
     const badConsent = await fetch(url + 'mese.php', { method: 'POST', body: new URLSearchParams({ ...fields, adatkezeles: '' }) })
     assert.equal(badConsent.status, 422)

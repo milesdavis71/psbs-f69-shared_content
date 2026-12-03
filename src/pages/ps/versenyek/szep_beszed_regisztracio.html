@@ -3,15 +3,12 @@ layout: two_columns_ps
 school: ps
 helyi_urlapteszt: false
 regsitename: Hozzájáruló nyilatkozat letöltése és feltöltése a „Szép beszéd” járási prózamondó versenyre
-regsiteurl: szep_beszed_nyilatkozat_feltoltes
+uploadsiteurl: szep_beszed_nyilatkozat_feltoltes
+uploadsitetext: petofiszeged.edu.hu/versenyek/szep_beszed_nyilatkozat_feltoltes
 versenyzotipus: prózamondókat
 ---
 
 <div class="cell medium-9 medium-cell-block-y">
-    <script>
-        // Abide.defaults.patterns.alpha = '/^[a-zéáűíőúöüóA-ZÉÁŰŐÚÖÜÓ]+$/';
-        // Abide.defaults.patterns.alpha_numeric = '/^[a-zéáűíőúöüóA-ZÉÁŰŐÚÖÜÓ]+$/';
-    </script>
     <p class="text-center">
         <img
             src="{{root}}assets/img/ps/versenyek/jarasi_prozamondo_verseny.jpg"
@@ -26,7 +23,7 @@ versenyzotipus: prózamondókat
     <div class="grid-container">
         <div class="grid-x grid-margin-x">
             <div class="cell small-12">
-                {{> md_szepbeszed_reg_content}} {{>
+                {{{mdFile "ps-verseny-szep-beszed"}}} {{>
                 jarasi_versenyek_jelentkezes_kozos1}}
             </div>
         </div>
@@ -255,5 +252,5 @@ versenyzotipus: prózamondókat
             </div>
         </form>
     </div>
-    {{> md_jarasi_versenyek_jelentkezes_kozos2}} {{> vissza}}
+    {{> vissza}}
 </div>
