@@ -5,7 +5,9 @@ helyi_urlapteszt: false
 regsitename: Hozzájáruló nyilatkozat letöltése és feltöltése a „Hetedhét országon túl…” járási mesemondó versenyre
 uploadsiteurl: hetedhet_orszagon_tul_nyilatkozat_feltoltes
 uploadsitetext: petofiszeged.edu.hu/versenyek/hetedhet_orszagon_tul_nyilatkozat_feltoltes
-versenyzotipus: mesemondókat
+versenyzotipus: mesemondó
+versenyzotipusCap: Mesemondó
+versenynev: „Hetedhét országon túl…” mesemondó
 ---
 
 <div class="cell medium-9 medium-cell-block-y">
@@ -17,7 +19,7 @@ versenyzotipus: mesemondókat
     </p>
     <h4 class="text-center">
         Regisztráció a <em>„Hetedhét országon túl…”</em><br />
-        járási mesemondó versenyre<br />{{#schoolData "ps"
+        mesemondó versenyre<br />{{#schoolData "ps"
         "jarasi_versenyek"}}{{tanev}}{{/schoolData}}
         <hr style="margin: 0.5rem 0.4rem" />
     </h4>
@@ -200,7 +202,7 @@ versenyzotipus: mesemondókat
             <div class="grid-container">
                 <p>Az Adatkezelési tájékoztatót kötelező elfogadni.</p>
                 <div class="reveal" id="exampleModal1" data-reveal>
-                    {{>jarasi_mesemond_vers_adatkez_tajekozt}}
+                    {{>common-vers-adatkez-tajekoztato}}
                     <button
                         class="close-button"
                         data-close

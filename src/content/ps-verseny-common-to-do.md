@@ -12,5 +12,5 @@ vagy küldjék el a titkarsag@petofiszeged.hu e-mail címünkre.
 
 Amennyiben a nevezéssel vagy az adatkezelési nyilatkozat elküldésével kapcsolatban nehézségbe ütköznek, kérjük, keressenek bennünket telefonon.
 
-_Szeretettel várjuk a tehetséges {{versenyzotipus}}!_  
+_Szeretettel várjuk a tehetséges {{versenyzotipus}}kat!_  
 _Eredményes felkészülést, jó munkát kívánunk!_
