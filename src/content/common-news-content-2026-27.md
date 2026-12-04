@@ -231,12 +231,3 @@ Nyílt órát tart a leendő 1. osztályos osztályfőnök
 
 {{/ifequal}}
 
-{{#ifequal hir "news22"}}
-
-**2026.12.19. - 2027.01.03.**  
-
-utolsó tanítási nap:  
-**2026\. december 18.** (péntek)  
-első tanítási nap:  
-**2027\. január 4. (hétfő)**
-{{/ifequal}}
