@@ -8,7 +8,7 @@ const yaml = require('js-yaml')
 const FORM_PAGES = {
     mese: 'hetedhet_orszagon_tul_regisztracio',
     proza: 'szep_beszed_regisztracio',
-    mese_nyilatkozat: 'hetedhet_orszagon_tul_nyilatkozat_feltoltes',
+    mese_nyilatkozat: 'hetedhet_orszagon_tul_mese_es_nyilatkozat_feltoltes',
     proza_nyilatkozat: 'szep_beszed_nyilatkozat_feltoltes',
 }
 

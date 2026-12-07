@@ -1,0 +1,181 @@
+<div class="callout" id="story-upload">
+    <h4 class="text-center">
+        <small>Mese szövegének feltöltése</small><br />
+        <i class="fas fa-upload" style="color: #1779ba"></i>
+    </h4>
+    <p>
+        A mese szövegét DOC, DOCX, RTF vagy PDF formátumban, legfeljebb 2 MB
+        méretben töltheti fel. A fájlnévben szerepeljen a versenyző neve, hogy az iskola
+        azonosítani tudja.
+    </p>
+    <div class="grid-x grid-margin-x">
+        <div class="cell auto"></div>
+        <div class="cell small-12 medium-6">
+            <div class="callout primary">
+                <p id="story-upload-limit">A feltöltési korlát ellenőrzése…</p>
+                <label
+                    >Mesék (több fájl is választható)
+                    <input
+                        id="story-fileupload"
+                        type="file"
+                        multiple
+                        accept=".doc,.docx,.rtf,.pdf"
+                    />
+                </label>
+                <div class="flex-container align-center">
+                    <button
+                        class="button"
+                        id="story-upload-button"
+                        type="button"
+                        disabled
+                    >
+                        Feltöltés
+                    </button>
+                </div>
+                <progress
+                    id="story-upload-progress"
+                    max="100"
+                    value="0"
+                    hidden
+                    aria-label="Feltöltés állapota"
+                ></progress>
+                <p
+                    id="story-upload-status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+                <ul id="story-upload-results" aria-live="polite"></ul>
+            </div>
+        </div>
+        <div class="cell auto"></div>
+    </div>
+</div>
+<script>
+    ;(() => {
+        const url =
+            '{{root}}assets/php/upload.php?urlap={{teszt_urlap}}&tipus=mese'
+        const input = document.getElementById('story-fileupload')
+        const button = document.getElementById('story-upload-button')
+        const progress = document.getElementById('story-upload-progress')
+        const status = document.getElementById('story-upload-status')
+        const results = document.getElementById('story-upload-results')
+        const saved = new WeakSet()
+        let limit = 0
+        function decode(text, code) {
+            let data
+            try {
+                data = JSON.parse(text)
+            } catch (_) {
+                throw new Error(
+                    code === 413
+                        ? 'A tárhely elutasította a fájl méretét (HTTP 413).'
+                        : `A szerver nem adott feldolgozható választ (HTTP ${code}). Jelezze az iskolának.`
+                )
+            }
+            if (code < 200 || code >= 300 || !data.ok)
+                throw new Error(data.message || `Szerverhiba (HTTP ${code}).`)
+            return data
+        }
+        fetch(url, {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+        })
+            .then(async (response) =>
+                decode(await response.text(), response.status)
+            )
+            .then((data) => {
+                limit = Math.min(data.max_bytes, 2 * 1024 * 1024)
+                document.getElementById('story-upload-limit').textContent =
+                    `Fájlonként legfeljebb ${(limit / 1024 / 1024).toLocaleString('hu-HU', { maximumFractionDigits: 2 })} MB tölthető fel ezen a szerveren.`
+                button.disabled = limit <= 0
+            })
+            .catch((error) => {
+                document.getElementById('story-upload-limit').className = 'form-feedback-error'
+                document.getElementById('story-upload-limit').textContent =
+                    error.message
+            })
+        function send(file) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest()
+                xhr.open('POST', url)
+                xhr.setRequestHeader('Accept', 'application/json')
+                xhr.timeout = 120000
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable)
+                        progress.value = Math.round(
+                            (event.loaded / event.total) * 100
+                        )
+                }
+                xhr.onload = () => {
+                    try {
+                        resolve(decode(xhr.responseText, xhr.status))
+                    } catch (error) {
+                        reject(error)
+                    }
+                }
+                xhr.onerror = xhr.ontimeout = () =>
+                    reject(
+                        new Error(
+                            'Megszakadt a kapcsolat vagy lejárt a várakozási idő. A mentés eredménye bizonytalan; újraküldés előtt egyeztessen az iskolával.'
+                        )
+                    )
+                const body = new FormData()
+                body.append('file', file)
+                xhr.send(body)
+            })
+        }
+        input.addEventListener('change', () => {
+            status.textContent = Array.from(input.files).some(
+                (file) => !/\.(doc|docx|rtf|pdf)$/i.test(file.name)
+            )
+                ? 'Csak DOC, DOCX, RTF vagy PDF kiterjesztésű fájl választható.'
+                : ''
+            status.className = status.textContent ? 'form-feedback-error' : ''
+        })
+        button.addEventListener('click', async () => {
+            const files = Array.from(input.files).filter(
+                (file) => !saved.has(file)
+            )
+            if (!files.length) {
+                status.className = 'form-feedback-error'
+                status.textContent = 'Válasszon még fel nem töltött fájlt.'
+                return
+            }
+            button.disabled = input.disabled = true
+            progress.hidden = false
+            let success = 0
+            try {
+                for (const file of files) {
+                    const row = document.createElement('li')
+                    results.appendChild(row)
+                    status.className = ''
+                    status.textContent = `Feltöltés: ${file.name}`
+                    progress.value = 0
+                    try {
+                        if (!/\.(doc|docx|rtf|pdf)$/i.test(file.name))
+                            throw new Error(
+                                'Csak DOC, DOCX, RTF vagy PDF kiterjesztésű fájl választható.'
+                            )
+                        if (!file.size || file.size > limit)
+                            throw new Error(
+                                'Üres vagy a kijelzett korlátnál nagyobb fájl.'
+                            )
+                        const data = await send(file)
+                        saved.add(file)
+                        success++
+                        row.className = 'form-feedback-success'
+                        row.textContent = `${file.name}: ${data.message}`
+                    } catch (error) {
+                        row.className = 'form-feedback-error'
+                        row.textContent = `${file.name}: ${error.message}`
+                    }
+                }
+                status.className = success === files.length ? 'form-feedback-success' : 'form-feedback-error'
+                status.textContent = `${success} / ${files.length} fájl mentése sikeres. A részletes eredményeket alább találja.`
+            } finally {
+                button.disabled = input.disabled = false
+                progress.hidden = true
+            }
+        })
+    })()
+</script>

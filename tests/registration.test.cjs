@@ -99,6 +99,26 @@ test('Petofi PHP: validation, CSV persistence, local redirect and private files'
     assert.equal(metadata.original_name, 'Teszt nyilatkozat.pdf')
     assert.equal(metadata.competition, 'mese_nyilatkozat')
     assert.ok(fs.existsSync(path.join(dataDir, 'uploads', result.id + '.pdf')))
+    const storyUrl = url + 'upload.php?urlap=mese_nyilatkozat&tipus=mese'
+    const storyLimits = await (await fetch(storyUrl)).json()
+    assert.ok(storyLimits.max_bytes <= 2 * 1024 * 1024)
+    assert.deepEqual(storyLimits.types, ['doc', 'docx', 'rtf', 'pdf'])
+    for (const name of ['mese', 'mese.txt', 'mese.pdf.exe']) {
+        const body = new FormData()
+        body.append('file', new Blob(['%PDF-1.4\n%%EOF']), name)
+        const response = await fetch(storyUrl, { method: 'POST', body })
+        assert.equal(response.status, 422)
+        assert.match((await response.json()).message, /DOC, DOCX, RTF vagy PDF/)
+    }
+    const storyBody = new FormData()
+    storyBody.append('file', new Blob(['%PDF-1.4\n%%EOF']), 'mese.PDF')
+    const storyResponse = await fetch(storyUrl, { method: 'POST', body: storyBody })
+    assert.equal(storyResponse.status, 201)
+    const storyResult = await storyResponse.json()
+    assert.ok(fs.existsSync(path.join(dataDir, 'uploads/mese', storyResult.id + '.pdf')))
+    const largeStory = new FormData()
+    largeStory.append('file', new Blob(['%PDF-1.4\n', new Uint8Array(2 * 1024 * 1024)]), 'large.pdf')
+    assert.equal((await fetch(storyUrl, { method: 'POST', body: largeStory })).status, 413)
     const previews = fs.readdirSync(path.join(dataDir, 'mail-preview'))
     // Per form: one mail to the organizer address and one confirmation to the
     // applicant, plus one mail for each additional organizer recipient.

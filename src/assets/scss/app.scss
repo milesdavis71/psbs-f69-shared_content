@@ -613,3 +613,15 @@ body {
         grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     }
 }
+
+// Consistent outcome colors for registration and upload feedback.
+.form-feedback-error,
+.form-error,
+[data-abide-error] {
+    color: #b91c1c;
+}
+
+.form-feedback-success,
+.form-feedback-success small {
+    color: #166534;
+}

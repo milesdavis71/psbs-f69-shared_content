@@ -3,7 +3,7 @@ layout: two_columns_ps
 school: ps
 ---
 <div class="cell medium-9 medium-cell-block-y">
-    <p id="registration-mail-warning" class="callout warning" hidden>A jelentkezést elmentettük, de legalább egy értesítő e-mail küldése nem sikerült. Ne regisztráljon újra; kérjük, jelezze az iskolának.</p>
+    <p id="registration-mail-warning" class="callout alert form-feedback-error" hidden>A jelentkezést elmentettük, de legalább egy értesítő e-mail küldése nem sikerült. Ne regisztráljon újra; kérjük, jelezze az iskolának.</p>
     <p id="registration-test-notice" class="callout warning" hidden>Helyi teszt: az adatokat csak a tesztmappába mentettük, e-mailt nem küldtünk.</p>
     <script>
         if (new URLSearchParams(location.search).get('teszt') === '1') {
@@ -13,7 +13,7 @@ school: ps
             document.getElementById('registration-mail-warning').hidden = false;
         }
     </script>
-    <h4 class="text-center">Sikeres regisztráció <br>
+    <h4 class="text-center form-feedback-success">Sikeres regisztráció <br>
         <hr style="margin: 0.4rem 0.3rem;">
         <small>Köszönjük a jelentkezést!</small>
     </h4>

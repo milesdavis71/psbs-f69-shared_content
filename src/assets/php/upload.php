@@ -18,17 +18,22 @@ function upload_fail($status, $code, $message)
     exit(json_encode(['ok' => false, 'code' => $code, 'message' => $message . ' (' . $code . ')'], JSON_UNESCAPED_UNICODE));
 }
 try {
+    $kind = $_GET['tipus'] ?? 'nyilatkozat';
+    if (!is_string($kind) || !in_array($kind, ['nyilatkozat', 'mese'], true)) upload_fail(422, 'UPLOAD_TYPE', 'Ismeretlen feltöltési típus.');
+    $story = $kind === 'mese';
+    if ($story && ($_GET['urlap'] ?? '') !== 'mese_nyilatkozat') upload_fail(422, 'COMPETITION', 'Ismeretlen verseny. Frissítse az oldalt.');
+    $allowedExtensions = $story ? ['doc', 'docx', 'rtf', 'pdf'] : ['pdf', 'jpg', 'jpeg', 'png'];
     $postLimit = upload_bytes(ini_get('post_max_size'));
     $fileLimit = upload_bytes(ini_get('upload_max_filesize'));
     $limit = min(
-        10 * 1024 * 1024,
+        ($story ? 2 : 10) * 1024 * 1024,
         $fileLimit > 0 ? $fileLimit : PHP_INT_MAX,
         $postLimit > 0 ? max(0, $postLimit - 65536) : PHP_INT_MAX
     );
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         if (!filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN)) upload_fail(503, 'UPLOADS_DISABLED', 'A tárhelyen a PHP-fájlfeltöltés ki van kapcsolva.');
         if (!class_exists('finfo')) upload_fail(503, 'FILEINFO_MISSING', 'A tárhelyen a PHP fileinfo kiegészítő nincs bekapcsolva.');
-        echo json_encode(['ok' => true, 'max_bytes' => $limit, 'types' => ['pdf', 'jpg', 'jpeg', 'png']]);
+        echo json_encode(['ok' => true, 'max_bytes' => $limit, 'types' => $allowedExtensions]);
         exit;
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -59,11 +64,23 @@ try {
     $types = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!isset($types[$mime]) || !in_array($extension, $mime === 'image/jpeg' ? ['jpg', 'jpeg'] : [$types[$mime]], true)) upload_fail(422, 'FILE_TYPE', 'Csak valódi PDF, JPG vagy PNG fájl tölthető fel.');
-    $dir = registration_data_dir() . '/uploads';
+    if ($story) {
+        $storyTypes = [
+            'pdf' => ['application/pdf'],
+            'doc' => ['application/msword', 'application/vnd.ms-office', 'application/x-ole-storage', 'application/CDFV2'],
+            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+            'rtf' => ['application/rtf', 'text/rtf', 'text/richtext'],
+        ];
+        if (!isset($storyTypes[$extension]) || !in_array($mime, $storyTypes[$extension], true)) upload_fail(422, 'FILE_TYPE', 'Csak valódi DOC, DOCX, RTF vagy PDF kiterjesztésű fájl tölthető fel.');
+        $storedExtension = $extension;
+    } else {
+        if (!isset($types[$mime]) || !in_array($extension, $mime === 'image/jpeg' ? ['jpg', 'jpeg'] : [$types[$mime]], true)) upload_fail(422, 'FILE_TYPE', 'Csak valódi PDF, JPG vagy PNG fájl tölthető fel.');
+        $storedExtension = $types[$mime];
+    }
+    $dir = registration_data_dir() . '/uploads' . ($story ? '/mese' : '');
     if ((!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) || !is_writable($dir)) upload_fail(503, 'UPLOAD_DIRECTORY', 'A nyilatkozatok mappája nem írható. Jelezze az iskolának.');
     $id = bin2hex(random_bytes(16));
-    $name = $id . '.' . $types[$mime];
+    $name = $id . '.' . $storedExtension;
     if (!@move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) upload_fail(500, 'MOVE_FAILED', 'A fájl végleges mentése nem sikerült.');
     @chmod($dir . '/' . $name, 0600);
     $originalName = preg_replace('/[\x00-\x1F\x7F]/u', '', basename(str_replace('\\', '/', $file['name'])));
@@ -88,7 +105,7 @@ try {
     // other developer diagnostics are exposed. The stored file and its sibling
     // .json metadata are the only record of the upload.
     http_response_code(201);
-    echo json_encode(['ok' => true, 'id' => $id, 'message' => 'Sikeres feltöltés. A nyilatkozat megérkezett, azonosító: ' . $id], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => true, 'id' => $id, 'message' => 'Sikeres feltöltés. ' . ($story ? 'A mese' : 'A nyilatkozat') . ' megérkezett, azonosító: ' . $id], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $error) {
     error_log('Petofi upload internal error: ' . get_class($error));
     upload_fail(500, 'UPLOAD_INTERNAL', 'Belső feltöltési hiba. Kérjük, jelezze az iskolának a hibakódot.');

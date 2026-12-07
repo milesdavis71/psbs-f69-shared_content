@@ -85,6 +85,7 @@
                 button.disabled = limit <= 0
             })
             .catch((error) => {
+                document.getElementById('upload-limit').className = 'form-feedback-error'
                 document.getElementById('upload-limit').textContent =
                     error.message
             })
@@ -123,6 +124,7 @@
                 (file) => !saved.has(file)
             )
             if (!files.length) {
+                status.className = 'form-feedback-error'
                 status.textContent = 'Válasszon még fel nem töltött fájlt.'
                 return
             }
@@ -133,6 +135,7 @@
                 for (const file of files) {
                     const row = document.createElement('li')
                     results.appendChild(row)
+                    status.className = ''
                     status.textContent = `Feltöltés: ${file.name}`
                     progress.value = 0
                     try {
@@ -147,11 +150,14 @@
                         const data = await send(file)
                         saved.add(file)
                         success++
+                        row.className = 'form-feedback-success'
                         row.textContent = `${file.name}: ${data.message}`
                     } catch (error) {
+                        row.className = 'form-feedback-error'
                         row.textContent = `${file.name}: ${error.message}`
                     }
                 }
+                status.className = success === files.length ? 'form-feedback-success' : 'form-feedback-error'
                 status.textContent = `${success} / ${files.length} fájl mentése sikeres. A részletes eredményeket alább találja.`
             } finally {
                 button.disabled = input.disabled = false

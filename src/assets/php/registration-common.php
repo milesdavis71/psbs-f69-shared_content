@@ -7,8 +7,9 @@ function registration_error($status, $message) {
         header('Cache-Control: no-store');
         exit(json_encode(['ok' => false, 'message' => $message], JSON_UNESCAPED_UNICODE));
     }
-    header('Content-Type: text/plain; charset=utf-8');
-    exit($message);
+    header('Content-Type: text/html; charset=utf-8');
+    $safeMessage = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    exit('<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sikertelen bek&#252;ld&#233;s</title><body><p role="alert" style="color: #b91c1c">' . $safeMessage . '</p></body></html>');
 }
 
 // The local configuration file lives next to the PHP handlers on the server.
