@@ -3,6 +3,7 @@
 Az Nkt. 50 § (6.) bekezdése alapján az általános iskola köteles felvenni
 azt a tanköteles tanulót, akinek lakóhelye, ennek hiányában tartózkodási
 helye a körzetében található.
+Beiratkozás a 2027–2028 tanévre: **2027. április 22–23**.
 
 ##### Az iskolaváltás és a tanuló átvételének szabályai
 
