@@ -97,13 +97,7 @@ function copy() {
     // Registration handlers belong exclusively to Petofi. Runtime data must
     // never be deployed from source (or overwrite existing registrations).
     const assets = require('./scripts/school-assets.cjs')(PATHS.assets, currentSchool)
-    return mergeStream(
-        gulp.src(assets, { dot: true }).pipe(gulp.dest(PATHS.dist + '/assets')),
-        gulp.src('node_modules/pdfjs-dist/legacy/build/{pdf.min.js,pdf.worker.min.js}')
-            .pipe(gulp.dest(PATHS.dist + '/assets/pdf-viewer')),
-        gulp.src('node_modules/pdfjs-dist/{cmaps,standard_fonts}/**/*', { base: 'node_modules/pdfjs-dist' })
-            .pipe(gulp.dest(PATHS.dist + '/assets/pdf-viewer'))
-    )
+    return gulp.src(assets, { dot: true }).pipe(gulp.dest(PATHS.dist + '/assets'))
 }
 
 function routing(done) {
