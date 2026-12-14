@@ -1,17 +1,96 @@
 {
-    "IDX.aI.enableInlineCompletion": true,
-    "IDX.aI.enableCodebaseIndexing": true,
-    "todo-tree.ripgrep": "c:\\Users\\heves\\.vscode\\extensions\\openai.chatgpt-26.527.31454-win32-x64\\bin\\windows-x86_64\\rg.exe",
-    "todo-tree.ripgrep.ripgrep": "c:\\Users\\heves\\.vscode\\extensions\\openai.chatgpt-26.527.31454-win32-x64\\bin\\windows-x86_64\\rg.exe",
-    "markdown.extension.showActionButtons": true,
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "[yaml]": {
-        "editor.defaultFormatter": "redhat.vscode-yaml",
-        "editor.formatOnSave": true
-    },
-    "[html]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true
-    }
+    "IDX.aI.enableInlineCompletion":  true,
+    "IDX.aI.enableCodebaseIndexing":  true,
+    "markdown.extension.showActionButtons":  true,
+    "editor.formatOnSave":  true,
+    "editor.defaultFormatter":  "esbenp.prettier-vscode",
+    "[yaml]":  {
+                   "editor.defaultFormatter":  "redhat.vscode-yaml",
+                   "editor.formatOnSave":  true
+               },
+    "[html]":  {
+                   "editor.defaultFormatter":  "esbenp.prettier-vscode",
+                   "editor.formatOnSave":  true
+               },
+    "better-todo-tree.general.tags":  [
+                                          "TODO",
+                                          "FONTOS",
+                                          "[ ]",
+                                          "[x]"
+                                      ],
+    "better-todo-tree.general.tagGroups":  {
+                                               "TODO":  [
+                                                            "TODO",
+                                                            "[ ]",
+                                                            "[x]"
+                                                        ]
+                                           },
+    "better-todo-tree.general.periodicRefreshInterval":  1,
+    "better-todo-tree.regex.regex":  "(^[ \\t]*|//|#|\u003c!--|/\\*|^[ \\t]*\\*|^[ \\t]*-)[ \\t]*($TAGS)(?![A-Za-z0-9_])",
+    "better-todo-tree.regex.regexCaseSensitive":  true,
+    "better-todo-tree.regex.subTagRegex":  "^[ \\t]*:?[ \\t]*(\\[[ x]\\])[ \\t]*:?[ \\t]*",
+    "better-todo-tree.regex.enableMultiLine":  false,
+    "better-todo-tree.filtering.includeGlobs":  [
+                                                    "**/src/**",
+                                                    "**/scripts/**",
+                                                    "**/tests/**",
+                                                    "**/*.md",
+                                                    "**/gulpfile.babel.js",
+                                                    "**/config.yml"
+                                                ],
+    "better-todo-tree.filtering.excludeGlobs":  [
+                                                    "**/node_modules/**",
+                                                    "**/vendor/**",
+                                                    "**/.git/**",
+                                                    "**/.cache/**",
+                                                    "**/dist/**",
+                                                    "**/backup/**",
+                                                    "**/logs/**",
+                                                    "**/*.min.js",
+                                                    "**/*.min.css",
+                                                    "**/*.map",
+                                                    "**/TODO-TREE-UTMUTATO.md"
+                                                ],
+    "better-todo-tree.tree.scanMode":  "workspace",
+    "better-todo-tree.tree.scanAtStartup":  true,
+    "better-todo-tree.tree.autoRefresh":  true,
+    "better-todo-tree.tree.hideTreeWhenEmpty":  false,
+    "better-todo-tree.tree.groupedByTag":  true,
+    "better-todo-tree.tree.groupedBySubTag":  true,
+    "better-todo-tree.tree.showCountsInTree":  true,
+    "better-todo-tree.tree.labelFormat":  "${tag} ${subTag} ${after}",
+    "better-todo-tree.tree.buttons.groupBySubTag":  true,
+    "better-todo-tree.highlights.enabled":  true,
+    "better-todo-tree.highlights.useColourScheme":  false,
+    "better-todo-tree.highlights.defaultHighlight":  {
+                                                         "type":  "tag-and-subTag",
+                                                         "fontWeight":  "bold"
+                                                     },
+    "better-todo-tree.highlights.customHighlight":  {
+                                                        "TODO":  {
+                                                                     "foreground":  "#000000",
+                                                                     "background":  "#FFD166",
+                                                                     "icon":  "checklist",
+                                                                     "iconColour":  "#FFD166"
+                                                                 },
+                                                        "FONTOS":  {
+                                                                       "foreground":  "#000000",
+                                                                       "background":  "#FF8A80",
+                                                                       "icon":  "alert",
+                                                                       "iconColour":  "#FF8A80"
+                                                                   },
+                                                        "[ ]":  {
+                                                                    "foreground":  "#000000",
+                                                                    "background":  "#FFD166",
+                                                                    "icon":  "circle",
+                                                                    "iconColour":  "#FFD166"
+                                                                },
+                                                        "[x]":  {
+                                                                    "foreground":  "#000000",
+                                                                    "background":  "#81C784",
+                                                                    "icon":  "check",
+                                                                    "iconColour":  "#81C784"
+                                                                }
+                                                    },
+    "better-todo-tree.ripgrep.ripgrep":  ""
 }

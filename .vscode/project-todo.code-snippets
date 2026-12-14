@@ -1,0 +1,12 @@
+{
+  "Projekt TODO": {
+    "prefix": "ptodo",
+    "body": ["TODO [${1| ,x|}]: ${2:Feladat leírása}$0"],
+    "description": "TODO jelölés: szóköz = nincs kész, x = kész. Kommenten belül használd."
+  },
+  "Projekt FONTOS": {
+    "prefix": "pfontos",
+    "body": ["FONTOS [${1| ,x|}]: ${2:Fontos feladat leírása}$0"],
+    "description": "FONTOS jelölés: szóköz = nincs kész, x = kész. Kommenten belül használd."
+  }
+}
