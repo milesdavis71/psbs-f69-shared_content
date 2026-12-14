@@ -1,3 +1,10 @@
+- title: Tájékoztatás a téli szünet és a 2027. januári étkezés rendelési határidejéről
+  site: common
+  img: children-eat.jpg
+  align: center
+  imgclass: medium-3
+  contentclass: medium-9
+  content: news22
 - title: A leendő 1. osztályos osztályfőnök nyílt órája
   site: bs
   img: 1oszt-nyilt-nap-ps-2027.jpg
@@ -143,4 +150,3 @@
   contentclass: medium-9
   content: news01
   id: news01
-

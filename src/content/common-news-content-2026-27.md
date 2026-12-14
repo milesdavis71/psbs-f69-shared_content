@@ -231,3 +231,18 @@ Nyílt órát tart a leendő 1. osztályos osztályfőnök
 
 {{/ifequal}}
 
+
+{{#ifequal hir "news22"}}
+
+Felhívjuk a Tisztelt Szülők figyelmét, hogy a Nevelési és Kulturális Intézmények Gazdasági Szolgálata (NGSZ) **2026. december 24. és 2027. január 3. között zárva tart**, ezért az étkezések megrendelésének és lemondásának rendje az alábbiak szerint módosul:
+
+- A 2026. december 22. és 2027. január 4. közötti munkanapokra az étkezések megrendelésének és lemondásának határideje **2026. december 21. 9:00 óra**.
+- A januári étkezések online megrendelésére és befizetésére szintén **december 21-én 9:00 óráig** van lehetőség.
+- Az ETELKA Online Menza felülete **december 21-én 9:45 órától január 2-án 0:00 óráig nem lesz elérhető**.
+- Január 2-től a január 5-i és az azt követő tanítási napokra ismét lehetőség nyílik az étkezések megrendelésére és lemondására.
+
+*Kérjük a Szülőket, hogy az étkezések megrendeléséről és befizetéséről időben gondoskodjanak!*
+
+További részletek az [NGSZ hivatalos tájákoztatójában](https://ngsz.hu/wp-content/uploads/20261127-Tajekoztatas-a-2026.-evi-teli-szunet-es-a-2027.-januar-havi-etkezesi-idoszak-rendelesi-hataridejerol.pdf) olvashatók.
+
+{{/ifequal}}

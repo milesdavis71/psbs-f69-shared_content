@@ -5,3 +5,6 @@ Kiemelt feladat: `FONTOS [ ]: Leírás`. A `TODO [ ]: Leírás` forma is haszná
 A feladat alá négy szóközzel behúzott részleteket írhatsz.
 
 ## Nyilvántartás
+
+[ ] új search engine fejlesztése
+

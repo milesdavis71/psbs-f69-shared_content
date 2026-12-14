@@ -174,6 +174,7 @@ function refreshImageSearch(form) {
         label.appendChild(input)
         const hint = document.createElement('small')
         hint.setAttribute('role', 'status')
+        hint.style.color = '#ffffff'
         wrapper.append(label, hint)
         select.before(wrapper)
         const filter = () => {
