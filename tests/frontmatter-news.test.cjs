@@ -440,7 +440,9 @@ function newsForm(t, { selected = 'null', content = '', bridge = true, records, 
     window.setTimeout = response ? callback => queueMicrotask(callback) : () => 1
     if (response) window.fetch = async () => ({ ok: true, json: async () => response })
     const messages = []
-    if (bridge) window.__vscode_post_message__ = (_, payload) => messages.push(payload.message)
+    if (bridge) window.__vscode_post_message__ = (_, payload) => {
+        if (!payload.message.payload.args.operation) messages.push(payload.message)
+    }
     window.eval(fs.readFileSync(path.join(projectRoot, '.frontmatter/ui/news-id.mjs'), 'utf8')
         .replace('import.meta.url', JSON.stringify('https://example.test/.frontmatter/ui/news-id.mjs')))
     window.dispatchEvent(new window.MessageEvent('message', {
@@ -485,7 +487,7 @@ test('image search filters filenames without changing the saved image or adding 
     assert.equal(select.value, 'régi.jpg')
     search('missing')
     assert.deepEqual(visible(), ['nincs', 'régi.jpg'])
-    assert.match(ui.form.querySelector('[role="status"]').textContent, /Nincs találat/)
+    assert.match(ui.form.querySelector('.news-image-search [role="status"]').textContent, /Nincs találat/)
     const enter = new ui.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
     input.dispatchEvent(enter)
     assert.equal(enter.defaultPrevented, true)
@@ -596,4 +598,39 @@ test('missing bridge blocks manual IDs but preserves the automatic fallback', t 
     assert.equal(automatic.submit().defaultPrevented, false)
     const rename = newsForm(t, { selected: '0', content: 'news42', bridge: false })
     assert.equal(rename.submit().defaultPrevented, true)
+})
+
+test('news text toolbar and common save include the draft without adding YAML fields', t => {
+    const ui = newsForm(t)
+    const text = ui.form.querySelector('[data-news-editor] textarea')
+    text.value = 'Árvíztűrő'
+    text.setSelectionRange(0, text.value.length)
+    Array.from(ui.form.querySelectorAll('button')).find(button => button.textContent === 'Félkövér').click()
+    assert.equal(text.value, '**Árvíztűrő**')
+    ui.submit()
+    assert.equal(ui.messages[0].payload.args.text, '**Árvíztűrő**')
+    assert.equal(ui.messages[0].payload.args.model.text, undefined)
+})
+
+test('existing news text loads into the editor and its original value accompanies the save', async t => {
+    const ui = newsForm(t, { selected: '0', content: 'news07', response: { ok: true, text: '\nEredeti szöveg\n' } })
+    for (let i = 0; i < 12; i++) await Promise.resolve()
+    const text = ui.form.querySelector('[data-news-editor] textarea')
+    assert.equal(text.disabled, false)
+    assert.equal(text.value, '\nEredeti szöveg\n')
+    text.value = 'Javított szöveg'
+    ui.submit()
+    assert.equal(ui.messages[0].payload.args.baselineText, '\nEredeti szöveg\n')
+    assert.equal(ui.messages[0].payload.args.text, 'Javított szöveg')
+})
+
+test('preview displays formatting but discards executable markup and resource attributes', async t => {
+    const ui = newsForm(t, { response: { ok: true, html: '<h3>Cím</h3><strong>Szöveg</strong><script>window.bad=true</script><img src="https://example.test/track"><a href="javascript:alert(1)" onclick="alert(1)">Link</a>' } })
+    Array.from(ui.form.querySelectorAll('button')).find(button => button.textContent === 'Előnézet').click()
+    for (let i = 0; i < 12; i++) await Promise.resolve()
+    const preview = ui.form.querySelector('[aria-label="Hírszöveg előnézete"]')
+    assert.equal(preview.hidden, false, ui.form.querySelector('[data-news-editor] [role="status"]').textContent)
+    assert.equal(preview.querySelector('strong').textContent, 'Szöveg')
+    assert.equal(preview.querySelector('script, img, [href], [onclick]'), null)
+    assert.equal(ui.window.bad, undefined)
 })

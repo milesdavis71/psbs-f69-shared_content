@@ -153,6 +153,119 @@ function baselineFor(form) {
 }
 
 const imageSearches = new WeakMap()
+const textEditors = new WeakMap()
+
+async function textCommand(args) {
+    const requestId = crypto.randomUUID()
+    runCommand('psbs.news.save', { ...args, requestId })
+    const result = await responseFor(requestId)
+    if (!result.ok) throw new Error(result.message)
+    return result
+}
+
+// Rebuild only text formatting: no scripts, embedded resources, styles or links
+// can execute inside the dashboard. This also works with its frame-src policy.
+function renderTextPreview(target, html) {
+    const parsed = new DOMParser().parseFromString(html, 'text/html')
+    const allowed = new Set('P BR HR H1 H2 H3 H4 H5 H6 STRONG B EM I S DEL UL OL LI BLOCKQUOTE PRE CODE TABLE THEAD TBODY TR TH TD A'.split(' '))
+    const copy = (node, parent) => {
+        if (node.nodeType === 3) { parent.append(document.createTextNode(node.textContent)); return }
+        if (node.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|IMG|SVG|MATH|LINK|META)$/.test(node.tagName)) return
+        const element = document.createElement(allowed.has(node.tagName) ? node.tagName.toLowerCase() : 'span')
+        for (const child of node.childNodes) copy(child, element)
+        parent.append(element)
+    }
+    target.textContent = ''
+    for (const child of parsed.body.childNodes) copy(child, target)
+}
+
+function refreshTextEditor(form) {
+    let baseline
+    try { baseline = baselineFor(form) } catch { return }
+    const sourceId = resolveNewsSource(form)
+    if (entriesFile && !entriesFile.replace(/\\/g, '/').endsWith(`/${sourceId}.yml`)) return
+    const key = `${sourceId}/${baseline?.content || 'new'}`
+    let editor = textEditors.get(form)
+    if (editor?.key === key) return
+    editor?.wrapper.remove()
+    const wrapper = document.createElement('fieldset')
+    wrapper.dataset.newsEditor = ''
+    wrapper.style.cssText = 'margin:16px 0;padding:12px;border:1px solid var(--vscode-panel-border)'
+    const legend = document.createElement('legend')
+    legend.textContent = 'Hír szövege'
+    const toolbar = document.createElement('div')
+    toolbar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'
+    const textarea = document.createElement('textarea')
+    textarea.setAttribute('aria-label', 'Hír szövege (Markdown)')
+    textarea.rows = 14
+    textarea.style.cssText = 'width:100%;resize:vertical;font-family:monospace'
+    const hint = document.createElement('p')
+    hint.setAttribute('role', 'status')
+    const preview = document.createElement('div')
+    preview.dataset.newsPreview = ''
+    preview.setAttribute('aria-label', 'Hírszöveg előnézete')
+    preview.setAttribute('role', 'region')
+    preview.style.cssText = 'max-height:400px;overflow:auto;padding:12px;border:1px solid var(--vscode-panel-border);overflow-wrap:anywhere'
+    preview.hidden = true
+    editor = { key, wrapper, textarea, baselineText: undefined, ready: !baseline }
+    textEditors.set(form, editor)
+    const button = (label, action) => {
+        const node = document.createElement('button')
+        node.type = 'button'
+        node.textContent = label
+        node.addEventListener('click', action)
+        toolbar.append(node)
+    }
+    for (const [label, before, after, sample] of [
+        ['Címsor', '### ', '', 'Címsor'], ['Félkövér', '**', '**', 'szöveg'],
+        ['Dőlt', '*', '*', 'szöveg'], ['Lista', '- ', '', 'listaelem'],
+        ['Hivatkozás', '[', '](https://)', 'hivatkozás szövege'],
+    ]) button(label, () => {
+        if (textarea.disabled) return
+        const start = textarea.selectionStart, end = textarea.selectionEnd
+        let selection = textarea.value.slice(start, end) || sample
+        let prefix = before
+        if (label === 'Címsor' || label === 'Lista') {
+            if (start > 0 && textarea.value[start - 1] !== '\n') prefix = '\n' + prefix
+            if (label === 'Lista') selection = selection.replace(/\n/g, '\n- ')
+        }
+        textarea.setRangeText(prefix + selection + after, start, end, 'select')
+        textarea.dispatchEvent(new Event('input'))
+        textarea.focus()
+    })
+    button('Előnézet', async () => {
+        if (!editor.ready) return
+        hint.textContent = 'Előnézet készítése…'
+        try {
+            const result = await textCommand({ sourceId, operation: 'preview', text: textarea.value })
+            if (textEditors.get(form) !== editor) return
+            renderTextPreview(preview, result.html)
+            preview.hidden = false
+            hint.textContent = 'Szövegelőnézet; a webhely sablonjai és stílusai itt nem jelennek meg.'
+        } catch (error) { hint.textContent = error.message }
+    })
+    textarea.addEventListener('input', () => { preview.hidden = true })
+    wrapper.append(legend, toolbar, textarea, hint, preview)
+    form.append(wrapper)
+    if (baseline) {
+        textarea.disabled = true
+        hint.textContent = 'Hírszöveg betöltése…'
+        const load = async () => {
+            try {
+                const result = await textCommand({ sourceId, id: baseline.content, operation: 'readText' })
+                if (textEditors.get(form) !== editor) return
+                if (typeof result.text !== 'string') throw new Error('A hírszöveg nem tölthető be.')
+                textarea.value = result.text
+                editor.baselineText = result.text
+                editor.ready = true
+                textarea.disabled = false
+                hint.textContent = 'A szöveget az Add / Update gomb menti a hír többi adatával együtt.'
+            } catch (error) { hint.textContent = error.message }
+        }
+        button('Szöveg újratöltése', load)
+        load()
+    } else hint.textContent = 'Markdown formázás. Az Add gomb a szöveget is menti.'
+}
 
 function searchText(value) {
     return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('hu').trim()
@@ -241,7 +354,21 @@ function refreshNewsLabels(form) {
 }
 
 const newsLabelStyle = document.createElement('style')
-newsLabelStyle.textContent = '[data-news-site-prefix]::before { content: attr(data-news-site-prefix); }'
+newsLabelStyle.textContent = `
+[data-news-site-prefix]::before { content: attr(data-news-site-prefix); }
+[data-news-preview] p, [data-news-preview] ul, [data-news-preview] ol { margin: .7em 0; }
+[data-news-preview] ul { list-style: disc; padding-left: 1.5em; }
+[data-news-preview] ol { list-style: decimal; padding-left: 1.5em; }
+[data-news-preview] h1, [data-news-preview] h2, [data-news-preview] h3,
+[data-news-preview] h4, [data-news-preview] h5, [data-news-preview] h6 { font-weight: bold; margin: .8em 0; }
+[data-news-preview] h1 { font-size: 2em; } [data-news-preview] h2 { font-size: 1.5em; }
+[data-news-preview] h3 { font-size: 1.25em; }
+[data-news-preview] table { border-collapse: collapse; }
+[data-news-preview] td, [data-news-preview] th { border: 1px solid; padding: 6px; }
+[data-news-preview] blockquote { border-left: 3px solid; padding-left: 12px; }
+[data-news-preview] a { color: var(--vscode-textLink-foreground); text-decoration: underline; }
+[data-news-editor] textarea { color: var(--vscode-input-foreground); background: var(--vscode-input-background); }
+`
 document.head.appendChild(newsLabelStyle)
 
 function refreshContentField() {
@@ -252,6 +379,7 @@ function refreshContentField() {
         if (input?.readOnly) input.readOnly = false
         refreshImageSearch(form)
         refreshNewsLabels(form)
+        refreshTextEditor(form)
     }
 }
 
@@ -283,6 +411,11 @@ document.addEventListener('submit', async event => {
     }
     const requestId = crypto.randomUUID()
     const request = { requestId, sourceId, model, baseline }
+    const editor = textEditors.get(form)
+    if (editor?.ready) {
+        request.text = editor.textarea.value
+        request.baselineText = editor.baselineText
+    }
     // Fast path: hand the save to the extension through Front Matter's bridge.
     let sent = false
     try {
@@ -290,6 +423,12 @@ document.addEventListener('submit', async event => {
         sent = true
     } catch { /* No bridge: the dashboard saves the entry instead (fallback). */ }
     if (!sent) {
+        if (editor?.ready && (baseline ? editor.textarea.value !== editor.baselineText : editor.textarea.value !== '')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+            status(form, 'A szöveg közös mentéséhez futtasd a Developer: Reload Window parancsot. A beírt szöveget előtte másold ki.', true)
+            return
+        }
         // The watcher only finalizes empty IDs. A manual ID must go through
         // saveNews for collision checks and creation of its matching text block.
         if ((!baseline && model.content?.trim()) || (baseline && model.content !== baseline.content)) {
@@ -314,6 +453,10 @@ document.addEventListener('submit', async event => {
     try {
         const result = await responseFor(requestId)
         if (!result.ok) throw new Error(result.message)
+        if (editor?.ready && request.text !== undefined) {
+            // Read back the saved line endings before another Update.
+            editor.key = ''
+        }
         if (form.isConnected) {
             window.dispatchEvent(new MessageEvent('message', {
                 data: { command: 'dataFileEntries', payload: entriesPayload(result.entries) },

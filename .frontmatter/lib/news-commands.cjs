@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { finalizePendingNews, saveNews, sourcePaths } = require('./news-store.cjs')
+const { finalizePendingNews, saveNews, sourcePaths, readNewsText } = require('./news-store.cjs')
 
 let registration
 let current
@@ -25,7 +25,9 @@ function registerNewsCommands(vscode, root, config) {
         try {
             result = {
                 ok: true,
-                ...saveNews(root, config, request, {
+                ...(request.operation === 'readText' ? readNewsText(root, config, request)
+                    : request.operation === 'preview' ? { html: require('marked')(request.text) }
+                    : saveNews(root, config, request, {
                     assertClean(files) {
                         const fileKey = file => process.platform === 'win32'
                             ? path.resolve(file).toLowerCase()
@@ -34,7 +36,7 @@ function registerNewsCommands(vscode, root, config) {
                             document.isDirty && files.some(file => fileKey(document.uri.fsPath) === fileKey(file))
                         )) throw new Error('Előbb mentsd a hírlista és a hírszöveg megnyitott, módosított fájljait, majd próbáld újra.')
                     },
-                }),
+                })),
             }
         } catch (error) {
             result = { ok: false, message: error.message }

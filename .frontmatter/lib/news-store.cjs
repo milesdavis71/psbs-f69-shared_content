@@ -81,6 +81,21 @@ function atomicWrite(file, text) {
     }
 }
 
+function textBlock(markdown, id) {
+    const blocks = [...markdown.matchAll(/\{\{#ifequal\s+hir\s+["'](news\d+)["']\s*\}\}([\s\S]*?)\{\{\/ifequal\}\}/g)]
+        .filter(match => match[1] === id)
+    if (blocks.length !== 1 || /\{\{[#/]ifequal\b/.test(blocks[0][2])) {
+        throw new Error('A hír szövegblokkja hiányzik vagy nem egyértelmű. Ellenőrizd a Markdown-fájlt.')
+    }
+    const block = blocks[0]
+    return { text: block[2], start: block.index + block[0].indexOf('}}') + 2, end: block.index + block[0].lastIndexOf('{{/ifequal}}') }
+}
+
+function readNewsText(root, config, request) {
+    const markdown = fs.readFileSync(sourcePaths(root, config, request.sourceId).content, 'utf8')
+    return { text: textBlock(markdown, request.id).text }
+}
+
 function manualNewsId(value) {
     const id = typeof value === 'string' ? value.trim() : ''
     if (id && (!/^news\d+$/.test(id) ||
@@ -131,6 +146,14 @@ function saveNews(root, config, request, options = {}) {
         const entries = yaml.load(oldData)
         if (!Array.isArray(entries)) throw new Error('A tanévi hírlista nem YAML-lista.')
         const record = validateModel(root, config, request.sourceId, request.model)
+        if (request.text !== undefined) {
+            if (typeof request.text !== 'string' || /\{\{[#/]ifequal\b/.test(request.text)) {
+                throw new Error('A hírszöveg nem tartalmazhat ifequal blokkhatárokat.')
+            }
+            if (request.baseline && textBlock(oldContent, request.baseline.content).text !== request.baselineText) {
+                throw new Error('A hír szövegét közben módosították. Nyisd meg újra a hírt a mentés előtt.')
+            }
+        }
         let content = oldContent
         let id
         if (request.baseline) {
@@ -172,6 +195,13 @@ function saveNews(root, config, request, options = {}) {
             const eol = oldContent.includes('\r\n') ? '\r\n' : '\n'
             content = oldContent + (oldContent.endsWith(eol) ? eol : eol + eol) +
                 [`{{#ifequal hir "${id}"}}`, '', '<!-- Ide írd a hír szövegét. -->', '', '{{/ifequal}}', ''].join(eol)
+        }
+        if (request.text !== undefined) {
+            const block = textBlock(content, id)
+            const eol = oldContent.includes('\r\n') ? '\r\n' : '\n'
+            const body = request.text === request.baselineText ? request.text
+                : eol + request.text.replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '').replace(/\n/g, eol) + eol
+            content = content.slice(0, block.start) + body + content.slice(block.end)
         }
         const data = yaml.dump(entries, { lineWidth: -1, noRefs: true })
         // Refuse to overwrite a file changed while preparing this operation.
@@ -256,4 +286,4 @@ function finalizePendingNews(root, config) {
     return created
 }
 
-module.exports = { finalizePendingNews, nextNewsId, saveNews, sourcePaths }
+module.exports = { finalizePendingNews, nextNewsId, saveNews, sourcePaths, textBlock, readNewsText }

@@ -6,7 +6,7 @@ const http = require('node:http')
 const { spawn } = require('node:child_process')
 const test = require('node:test')
 const yaml = require('js-yaml')
-const { saveNews, sourcePaths } = require('../.frontmatter/lib/news-store.cjs')
+const { saveNews, sourcePaths, readNewsText } = require('../.frontmatter/lib/news-store.cjs')
 
 // JSDOM's Window descriptors differ from Chromium's. Exercise the real native
 // parent accessor and the complete browser -> command -> files -> response flow.
@@ -68,6 +68,13 @@ for (const originalId of ['news13', 'news14']) {
                         }).observe(document, { childList: true, subtree: true });
                         form.elements.content.value = 'news42';
                         form.elements.content.dispatchEvent(new Event('input', { bubbles: true }));
+                        if (${JSON.stringify(originalId)} === 'news13') {
+                            const text = form.querySelector('[data-news-editor] textarea');
+                            for (let i = 0; i < 80 && text.disabled; i++) await new Promise(resolve => setTimeout(resolve, 25));
+                            if (text.disabled) throw new Error('Text did not load');
+                            text.value = '**Új hírszöveg**';
+                            text.dispatchEvent(new Event('input'));
+                        }
                         form.requestSubmit();
                     </script>`)
             } else if (request.url === '/ui/news-id.mjs') {
@@ -78,9 +85,9 @@ for (const originalId of ['news13', 'news14']) {
                 for await (const chunk of request) body += chunk
                 const message = JSON.parse(body)
                 const args = message.payload.args
-                requests.push(args)
+                if (!args.operation) requests.push(args)
                 let result
-                try { result = { ok: true, ...saveNews(root, config, args) } }
+                try { result = { ok: true, ...(args.operation === 'readText' ? readNewsText(root, config, args) : saveNews(root, config, args)) } }
                 catch (error) { result = { ok: false, message: error.message } }
                 responses.set(args.requestId, result)
                 response.end('{}')
@@ -118,6 +125,8 @@ for (const originalId of ['news13', 'news14']) {
         assert.equal(requests.length, 1)
         assert.equal(requests[0].baseline.content, originalId)
         assert.equal(yaml.load(fs.readFileSync(files.data, 'utf8'))[0].content, 'news42')
-        assert.equal(fs.readFileSync(files.content, 'utf8'), markdown.replace(textId, 'news42'))
+        assert.equal(fs.readFileSync(files.content, 'utf8'), originalId === 'news13'
+            ? '{{#ifequal hir "news42"}}\n**Új hírszöveg**\n{{/ifequal}}\n'
+            : markdown.replace(textId, 'news42'))
     })
 }

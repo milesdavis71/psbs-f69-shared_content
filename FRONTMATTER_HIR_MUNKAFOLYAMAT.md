@@ -1,6 +1,6 @@
 # Hír létrehozása Front Matter pluginnel
 
-Az aktuális tanév **2026-27**. A Front Matter Dashboard **Data** fülén a **Hírek 2026/2027 (aktuális tanév)** adatforrásban hozhatod létre és szerkesztheted a hírlista bejegyzéseit. Mentéskor automatikusan létrejön a `newsNN` azonosító és a hozzá tartozó üres szövegblokk. A hír szövegét ebben a blokkban, a tanévi Markdown-fájlban kell megadni.
+Az aktuális tanév **2026-27**. A Front Matter Dashboard **Data** fülén a **Hírek 2026/2027 (aktuális tanév)** adatforrásban egy helyen szerkesztheted a hír címét, képét és szövegét. Az **Add / Update** együtt menti az adatokat és a hírszöveget. A háttérben továbbra is a tanévi Markdown-fájl tárolja a szöveget; ezt nem kell külön megnyitnod.
 
 ## Kapcsolódó fájlok
 
@@ -71,7 +71,7 @@ Egymás után több hírt is felvehetsz beállításfrissítés nélkül. A ment
 
 A főoldalak a `filterNews` segédet automatikus sorszám szerinti rendezés nélkül hívják. A `content` azonosító a hír szövegblokkjához kapcsol, a megjelenítési helyet a YAML-listában elfoglalt pozíció határozza meg. Az archív oldalak továbbra is a saját adatlistájuk sorrendjét követik.
 
-Az **Add** a hírlista bejegyzését és az üres szövegblokkot is elkészíti. A szöveg kitöltéséhez folytasd a 3. lépéssel.
+Az **Add** a hírlista bejegyzését és a szövegblokkot is elkészíti, az űrlap **Hír szövege** mezőjének tartalmával.
 
 ### Alternatíva: YAML snippet
 
@@ -99,9 +99,12 @@ A megjelenés helyét a `site` mező határozza meg. A régi bejegyzésekben meg
 
 ## 3. A hír szövege
 
-1. A mentési visszajelzésben kattints a **Hír szövegének megnyitása** linkre. Ez a tanévi Markdown-fájl megfelelő `newsNN` blokkjához visz. Később a fájlt közvetlenül is megnyithatod.
-2. A `<!-- Ide írd a hír szövegét. -->` megjegyzés helyére írd a hírt Markdown vagy HTML formátumban.
-3. A blokk nyitó és záró sorát hagyd meg, majd mentsd a fájlt. Az azonosítót nem kell másolnod vagy újragépelned.
+1. Az első használat előtt mentsd a munkádat, majd futtasd a **Developer: Reload Window** parancsot. Nyisd meg a **Data → Hírek** űrlapot.
+2. Írd a szöveget a **Hír szövege** mezőbe. Meglévő hír kiválasztásakor a szöveg automatikusan betöltődik. A **Címsor, Félkövér, Dőlt, Lista, Hivatkozás** gombok Markdown-jelölést szúrnak be a kijelölt szövegre; a hivatkozásban a `https://` helyére írd a címet.
+3. Az **Előnézet** megmutatja a formázott szöveget. Ez szövegelőnézet: a honlap stílusai, képei és Handlebars-sablonjai nem jelennek meg benne. Újabb gépelés után kattints ismét az Előnézetre.
+4. Az **Add / Update** a címet, a képválasztást és a szöveget együtt menti. Másik hírre vagy fülre váltás előtt ments. Ha a szöveget közben máshol módosították, a mentés hibát jelez; másold ki a saját módosításodat, majd töltsd újra a szöveget. A **Szöveg újratöltése** a lemezen tárolt változatot tölti be, felülírva a mezőben lévő szöveget.
+
+A Markdown-fájl kézi szerkesztése továbbra is elérhető a mentési visszajelzés **Hír szövegének megnyitása** linkjével. A GUI-ban csak a blokk belsejét szerkeszd; `ifequal` nyitó és záró sorokat ne adj meg. Ha a szöveg betöltése sikertelen, a mező letiltva marad; a többi adat mentése ilyenkor megőrzi a meglévő szövegfájlt.
 
 Ha a hírt a kézi YAML snippettel készítetted, az üres blokk nem jön létre automatikusan. Ilyenkor a fájl végén (`Ctrl+End`) használd a **Front Matter: Insert Snippet into your content → HIR - Tartalom blokk (common-news-content-*.md)** snippetet a YAML-ben megadott azonosítóval. Az Add által már létrehozott blokk mellé ne szúrj be másodikat ugyanazzal az ID-val.
 

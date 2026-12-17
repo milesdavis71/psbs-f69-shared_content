@@ -384,3 +384,33 @@ test('a manual Data list order survives new saves', t => {
     finalizePendingNews(f.root, f.config)
     assert.deepEqual(f.read().map(e => e.content), ["news09", "news08", "news07", "news05", "news06"])
 })
+
+test('text editing saves both files, preserves neighbouring blocks and detects text conflicts', t => {
+    const { readNewsText } = require('../.frontmatter/lib/news-store.cjs')
+    const f = fixture(t)
+    const original = fs.readFileSync(f.files.content, 'utf8')
+    const created = saveNews(f.root, f.config, { sourceId: f.sourceId, model: f.model, text: '**Árvíztűrő**\n\n- lista' })
+    const baseline = created.entries[0]
+    const baselineText = readNewsText(f.root, f.config, { sourceId: f.sourceId, id: created.id }).text
+    assert.match(baselineText, /\*\*Árvíztűrő\*\*/)
+    assert.ok(fs.readFileSync(f.files.content, 'utf8').startsWith(original))
+    const request = { sourceId: f.sourceId, model: { ...baseline, title: 'Módosított' }, baseline, baselineText, text: 'Új szöveg' }
+    const updated = saveNews(f.root, f.config, request)
+    assert.equal(updated.entries[0].title, 'Módosított')
+    assert.equal(readNewsText(f.root, f.config, { sourceId: f.sourceId, id: created.id }).text, '\r\nÚj szöveg\r\n')
+    const data = fs.readFileSync(f.files.data, 'utf8')
+    assert.throws(() => saveNews(f.root, f.config, { ...request, baseline: updated.entries[0] }), /szövegét közben/)
+    assert.equal(fs.readFileSync(f.files.data, 'utf8'), data)
+})
+
+test('text save failure rolls back edits and rejects block delimiter injection', t => {
+    const f = fixture(t)
+    const original = fs.readFileSync(f.files.content, 'utf8')
+    const request = { sourceId: f.sourceId, model: f.model, text: 'Szöveg' }
+    assert.throws(() => saveNews(f.root, f.config, request, { writeFile(file, text) {
+        if (file === f.files.data) throw new Error('test failure')
+        fs.writeFileSync(file, text)
+    } }), /test failure/)
+    assert.equal(fs.readFileSync(f.files.content, 'utf8'), original)
+    assert.throws(() => saveNews(f.root, f.config, { ...request, text: '{{/ifequal}}' }), /blokkhatárokat/)
+})
