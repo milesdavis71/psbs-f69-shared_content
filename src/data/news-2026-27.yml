@@ -1,10 +1,19 @@
-- title: Tájékoztatás a téli szünet és a 2027. januári étkezés rendelési határidejéről
+- title: >-
+    Tájékoztatás a téli szünet és a 2027. januári étkezés rendelési
+    határidejéről
   site: common
   img: children-eat.jpg
   align: center
   imgclass: medium-3
   contentclass: medium-9
   content: news22
+- title: Téli szünet 2026
+  site: common
+  img: kids_teli_szunet_2023.png
+  align: center
+  imgclass: medium-3
+  contentclass: medium-9
+  content: news16
 - title: A leendő 1. osztályos osztályfőnök nyílt órája
   site: bs
   img: 1oszt-nyilt-nap-ps-2027.jpg
@@ -33,13 +42,6 @@
   imgclass: medium-3
   contentclass: medium-9
   content: news18
-- title: Téli szünet 2026
-  site: common
-  img: kids_teli_szunet_2023.png
-  align: center
-  imgclass: medium-3
-  contentclass: medium-9
-  content: news16
 - title: A leendő 1. osztályos osztályfőnök nyílt órája
   site: ps
   img: 1oszt-nyilt-nap-ps-2027.jpg
@@ -150,3 +152,4 @@
   contentclass: medium-9
   content: news01
   id: news01
+
