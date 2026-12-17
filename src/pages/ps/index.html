@@ -3,7 +3,6 @@ layout: default
 title: Híreink
 page: index
 year: 2026-27
-olderYear: 2025-26-os
 versenyfelhivas: true
 ---
 
@@ -40,5 +39,4 @@ versenyfelhivas: true
 {{/each}}
 {{/filterNews}}
 
-<!-- ha vannak korábbi hírek, akkor kapcsold be -->
-{{!-- {{> common-ps-korabbi-hirek}} --}}
+{{> common-ps-korabbi-hirek newsData=news-2026-27}}

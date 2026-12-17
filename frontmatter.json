@@ -42,6 +42,13 @@
             "enum": ["ps", "bs", "common"],
             "default": "ps"
           },
+          "placement": {
+            "type": "string",
+            "title": "Hír helye",
+            "description": "A Régebbi hírek választással a hír az oldal alján kinyitható harmonikába kerül. Hírfolyamra visszaállítva újra a fő listában jelenik meg. Közös hírnél mindkét iskolán érvényes.",
+            "enum": ["Hírfolyam", "Régebbi hírek"],
+            "default": "Hírfolyam"
+          },
           "img": {
             "type": "string",
             "title": "Hírkép (kép nélkül: nincs)",

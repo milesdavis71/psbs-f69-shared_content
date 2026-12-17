@@ -1,6 +1,4 @@
-- title: >-
-    Tájékoztatás a téli szünet és a 2027. januári étkezés rendelési
-    határidejéről
+- title: Tájékoztatás a téli szünet és a 2027. januári étkezés rendelési határidejéről
   site: common
   img: children-eat.jpg
   align: center
@@ -21,6 +19,7 @@
   imgclass: medium-3
   contentclass: medium-9
   content: news21
+  placement: Régebbi hírek
 - title: Iskolába hívogató – játékos téli készülődés
   site: bs
   img: teli-sulivaro.jpg
@@ -28,6 +27,7 @@
   imgclass: medium-2
   contentclass: medium-9
   content: news20
+  placement: Régebbi hírek
 - title: Kosárpalánta program
   site: bs
   img: kosarpalanta.jpg
@@ -49,6 +49,7 @@
   imgclass: medium-3
   contentclass: medium-9
   content: news15
+  placement: Régebbi hírek
 - title: Fogadóóra
   site: ps
   img: fogadoora_small.jpg
@@ -56,6 +57,7 @@
   imgclass: medium-3
   contentclass: medium-9
   content: news17
+  placement: Régebbi hírek
 - title: Suliváró foglalkozások 2026. december – 2027. március
   site: ps
   img: sulivaro2026ps.jpg
@@ -77,6 +79,7 @@
   contentclass: medium-8
   title: Szaktanári fogadóórák
   content: news11
+  placement: Régebbi hírek
 - site: bs
   align: left
   imgclass: medium-3
@@ -84,6 +87,7 @@
   img: bs-iskolaba-hivogato-2026.jpg
   content: news07
   title: Iskolába hívogató
+  placement: Régebbi hírek
 - site: common
   img: oszi-szunet-2026.jpg
   align: center
@@ -91,6 +95,7 @@
   contentclass: medium-8
   title: Őszi szünet
   content: news08
+  placement: Régebbi hírek
 - site: ps
   img: papirgyujtes.png
   align: center
@@ -98,6 +103,7 @@
   contentclass: medium-9
   title: Őszi papírgyűjtés
   content: news13
+  placement: Régebbi hírek
 - site: ps
   title: Suliváró foglalkozások
   school: Székhely
@@ -107,6 +113,7 @@
   contentclass: medium-9
   content: news06
   id: news06
+  placement: Régebbi hírek
 - site: ps
   title: Tanévnyitó ünnepség
   school: Székhely
@@ -116,6 +123,7 @@
   contentclass: medium-9
   content: news05
   id: news05
+  placement: Régebbi hírek
 - site: bs
   title: Szülői értekezletek 2026 ősz
   school: Tagiskola
@@ -125,6 +133,7 @@
   contentclass: medium-9
   content: news04
   id: news04
+  placement: Régebbi hírek
 - site: ps
   title: Tankönyvek átvétele
   school: Székhely
@@ -134,6 +143,7 @@
   contentclass: medium-10
   content: news03
   id: news03
+  placement: Régebbi hírek
 - site: ps
   title: Szülői értekezletek 2026 ősz
   school: Székhely
@@ -143,6 +153,7 @@
   contentclass: medium-9
   content: news02
   id: news02
+  placement: Régebbi hírek
 - site: common
   title: Taneszközlisták a 2026/2027-es tanévre
   school: Common
@@ -152,4 +163,4 @@
   contentclass: medium-9
   content: news01
   id: news01
-
+  placement: Régebbi hírek

@@ -35,6 +35,7 @@ window.addEventListener('message', event => {
     if (!Array.isArray(payload) && !/(?:^|[/\\])news-\d{4}-\d{2}\.yml$/.test(payload.file || '')) return
     entriesFile = Array.isArray(payload) ? null : payload.file
     entries = structuredClone(list)
+    refreshContentField()
     const ordered = pendingFirst(list)
     if (sorting || sameOrder(list, ordered)) return
     // Reordering shifts the selected index, so skip it while an entry is edited.
@@ -215,6 +216,34 @@ function refreshImageSearch(form) {
     search.filter()
 }
 
+// Decorate the existing label without changing React's text or the saved title.
+function refreshNewsLabels(form) {
+    if (!entries) return
+    const source = resolveNewsSource(form)
+    if (entriesFile && !entriesFile.replace(/\\/g, '/').endsWith(`/${source}.yml`)) return
+    const section = form.closest('section')
+    if (!section) return
+    for (const row of section.querySelectorAll('li.sortable_item[data-test]')) {
+        const index = row.getAttribute('data-test').match(/^(?:null|\d+)-(\d+)$/)?.[1]
+        const entry = index === undefined ? null : entries[Number(index)]
+        const label = Array.from(row.querySelectorAll('span')).find(node =>
+            !node.children.length && node.textContent === entry?.title
+        )
+        for (const old of row.querySelectorAll('[data-news-site-prefix]')) {
+            if (old !== label) old.removeAttribute('data-news-site-prefix')
+        }
+        if (!label) continue
+        const prefix = ['common', 'ps', 'bs'].includes(entry.site) ? `${entry.site} – ` : ''
+        if (label.getAttribute('data-news-site-prefix') !== prefix) {
+            label.setAttribute('data-news-site-prefix', prefix)
+        }
+    }
+}
+
+const newsLabelStyle = document.createElement('style')
+newsLabelStyle.textContent = '[data-news-site-prefix]::before { content: attr(data-news-site-prefix); }'
+document.head.appendChild(newsLabelStyle)
+
 function refreshContentField() {
     for (const form of document.querySelectorAll('form')) {
         if (!resolveNewsSource(form)) continue
@@ -222,11 +251,13 @@ function refreshContentField() {
         // Also clear a readOnly flag left by a previously loaded schema.
         if (input?.readOnly) input.readOnly = false
         refreshImageSearch(form)
+        refreshNewsLabels(form)
     }
 }
 
 new MutationObserver(refreshContentField).observe(document, {
-    childList: true, subtree: true, attributes: true, attributeFilter: ['readonly'],
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ['readonly', 'data-test'],
 })
 refreshContentField()
 

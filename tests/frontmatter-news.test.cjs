@@ -74,6 +74,62 @@ function select(newsData, school, extra = {}) {
     return result
 }
 
+test('placement splits both school feeds without duplicating or reordering records', () => {
+    const entries = [
+        { site: 'ps', content: 'news01', placement: 'Régebbi hírek' },
+        { site: 'common', content: 'news02' },
+        { site: 'bs', content: 'news03', placement: 'Régebbi hírek' },
+        { site: 'common', content: 'news04', placement: 'Régebbi hírek' },
+        { site: 'ps', content: 'news05', placement: 'Hírfolyam' },
+    ]
+    const before = structuredClone(entries)
+    for (const school of ['ps', 'bs']) {
+        assert.deepEqual(select(entries, school).map(item => item.content),
+            school === 'ps' ? ['news02', 'news05'] : ['news02'])
+        assert.deepEqual(select(entries, school, { older: true }).map(item => item.content),
+            school === 'ps' ? ['news01', 'news04'] : ['news03', 'news04'])
+    }
+    assert.deepEqual(entries, before)
+    const field = config['frontMatter.data.files'][0].schema.properties.placement
+    assert.deepEqual(field.enum, ['Hírfolyam', 'Régebbi hírek'])
+    assert.equal(field.default, 'Hírfolyam')
+})
+
+test('homepages render the current year archive once, below the feed, only when populated', () => {
+    const h = require('handlebars').create()
+    h.registerHelper('filterNews', filterNews)
+    h.registerHelper('concat', require('../src/helpers/concat'))
+    h.registerHelper('mdFile', (file, options) => `${file}/${options.hash.hir}`)
+    for (const name of ['title', 'hir-cells']) h.registerPartial(name, '')
+    for (const school of ['ps', 'bs']) {
+        for (const name of [`news-older-${school}`, `common-${school}-korabbi-hirek`]) {
+            h.registerPartial(name, fs.readFileSync(path.join(projectRoot, 'src/partials', name + '.html'), 'utf8'))
+        }
+    }
+    for (const school of ['ps', 'bs']) {
+        const render = h.compile(fs.readFileSync(path.join(projectRoot, 'src/pages', school, 'index.html'), 'utf8'))
+        const entries = [
+            { site: 'common', title: 'Archived title', content: 'news01', placement: 'Régebbi hírek' },
+            { site: school, title: 'Active title', content: 'news02' },
+        ]
+        const context = { year: '2026-27', 'news-2026-27': entries }
+        const html = render(context)
+        assert.equal(html.split('Archived title').length, 2)
+        assert.ok(html.indexOf('Active title') < html.indexOf('class="accordion"'))
+        assert.ok(html.indexOf('class="accordion"') < html.indexOf('Archived title'))
+        assert.ok(html.includes('common-news-content-2026-27/news01'))
+        assert.ok(html.includes('Régebbi hírek (1)'))
+        assert.ok(!html.includes('is-active'))
+        entries[0].placement = 'Hírfolyam'
+        const restored = render(context)
+        assert.ok(!restored.includes('class="accordion"'))
+        assert.equal(restored.split('Archived title').length, 2)
+        entries[0].placement = 'Régebbi hírek'
+        entries[0].site = school === 'ps' ? 'bs' : 'ps'
+        assert.ok(!render(context).includes('class="accordion"'))
+    }
+})
+
 test('Data form records reach the selected school, in list order', () => {
     const entries = yaml.load(
         yaml.dump([
@@ -145,7 +201,7 @@ test('both homepage templates render the saved manual order, including after new
     const handlebars = require('handlebars').create()
     handlebars.registerHelper('filterNews', filterNews)
     handlebars.registerHelper('mdFile', () => '')
-    for (const name of ['title', 'hir-cells', 'common-ps-korabbi-hirek']) {
+    for (const name of ['title', 'hir-cells', 'common-ps-korabbi-hirek', 'common-bs-korabbi-hirek']) {
         handlebars.registerPartial(name, '')
     }
     const templates = Object.fromEntries(['ps', 'bs'].map(school => [
@@ -399,6 +455,17 @@ function newsForm(t, { selected = 'null', content = '', bridge = true, records, 
     }
     return { window, form, messages, submit }
 }
+
+test('the placement dropdown reaches the save command on Add and Update', t => {
+    for (const selected of ['null', '0']) {
+        const ui = newsForm(t, { selected, content: selected === '0' ? 'news07' : '' })
+        ui.form.insertAdjacentHTML('beforeend', '<select name="placement"><option>Hírfolyam</option><option selected>Régebbi hírek</option></select>')
+        ui.submit()
+        const request = ui.messages[0].payload.args
+        assert.equal(request.model.placement, 'Régebbi hírek')
+        assert.equal(request.baseline?.content || null, selected === '0' ? 'news07' : null)
+    }
+})
 
 test('image search filters filenames without changing the saved image or adding model fields', async t => {
     const ui = newsForm(t)

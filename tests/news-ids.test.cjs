@@ -37,6 +37,31 @@ test('IDs use the maximum across both schools and Markdown, with canonical paddi
     assert.throws(() => nextNewsId([{ content: 'news99999999999999999' }], ''), /túl nagy/)
 })
 
+test('placement saves and restores existing news without touching text, identity or order', t => {
+    const f = fixture(t)
+    const entries = [{ ...f.model, content: 'news09' }, { ...f.model, content: 'news07' }]
+    fs.writeFileSync(f.files.data, yaml.dump(entries))
+    const markdown = fs.readFileSync(f.files.content, 'utf8')
+    for (const placement of ['Régebbi hírek', 'Hírfolyam']) {
+        const baseline = f.read()[1]
+        const result = saveNews(f.root, f.config, {
+            sourceId: f.sourceId, baseline, model: { ...baseline, placement },
+        })
+        assert.equal(result.created, false)
+        assert.deepEqual(f.read().map(item => item.content), ['news09', 'news07'])
+        assert.equal(f.read()[1].placement, placement)
+        assert.equal(fs.readFileSync(f.files.content, 'utf8'), markdown)
+    }
+    assert.throws(() => saveNews(f.root, f.config, {
+        sourceId: f.sourceId, model: { ...f.model, placement: 'invalid' },
+    }), /hírhely/)
+    const created = saveNews(f.root, f.config, {
+        sourceId: f.sourceId, model: { ...f.model, placement: 'Régebbi hírek' },
+    })
+    assert.equal(created.entries[0].placement, 'Régebbi hírek')
+    assert.ok(fs.readFileSync(f.files.content, 'utf8').includes(created.id))
+})
+
 test('successive saves allocate new IDs and create matching content blocks', t => {
     const f = fixture(t)
     const request = { sourceId: f.sourceId, model: f.model }
@@ -301,6 +326,7 @@ test('untouched select fields fall back to the schema defaults', t => {
     assert.equal(result.id, 'news08')
     assert.deepEqual(f.read()[0], {
         title: 'Kijelölés nélküli mentés',
+        placement: 'Hírfolyam',
         site: 'common',
         img: 'nincs',
         align: 'left',

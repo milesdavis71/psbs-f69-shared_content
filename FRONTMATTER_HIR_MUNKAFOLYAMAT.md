@@ -155,4 +155,14 @@ Tanévváltáskor manuálisan:
 3. A `frontmatter.json` `frontMatter.data.files` bejegyzésében cseréld az `id`, `title` és `file` értékét. A `schema`, `labelField` és `singleEntry` beállítást tartsd meg. A YAML snippet leírásában is frissítsd a célfájlt; a snippeteknek nincs automatikus célfájl-választásuk.
 4. Frissítsd ezt az útmutatót és a `.frontmatter/templates/hir-uj.md` emlékeztetőt.
 5. A lezárt tanév YAML- és tartalomfájlját hagyd meg. Az archív oldalakat a `src/pages/{ps|bs}/regi_hirfolyamok/` alatt készítsd el, a korábbi év mintájára.
-6. Frissítsd az archív hivatkozásokat a `src/partials/common-{ps|bs}-korabbi-hirek.html` és szükség szerint a `common-regi-hirfolyamok-nav.html` fájlban.
+6. Frissítsd a főoldalak régebbi hírek partialhívásának `newsData` paraméterét is az új tanévre, valamint az archív hivatkozásokat a `common-regi-hirfolyamok-nav.html` fájlban.
+
+## Hír áthelyezése a régebbi hírek közé
+
+A **Data → Hírek 2026/2027** listában válaszd ki a hírt, majd a **Hír helye** lenyílóban válaszd a **Régebbi hírek** értéket, és kattints az **Update** gombra. Új hírnél az **Add** is menti ezt a választást. Az alapérték **Hírfolyam**; a mező nélküli meglévő hírek is ott maradnak.
+
+A régebbi hírek az adott iskola főoldalának alján, alapból csukott, teljes szélességű harmonikában jelennek meg. Üres harmonika nem jelenik meg. A `common` hír mindkét iskolán átkerül. A YAML-listában elfoglalt hely, a kép, a szöveg és az azonosító megmarad. A **Hírfolyam** választással és **Update** mentéssel visszaállíthatod a hírt. Mindkét csoport a Data-lista sorrendjét követi.
+
+A változás az előnézet újragenerálásakor, az éles honlapon a következő build és feltöltés után látszik. Az új mező betöltéséhez futtasd a **Front Matter: Refresh Front Matter Settings** parancsot, majd a Data nézet felső adatforrás-választójában válaszd ki újra a **Hírek 2026/2027** adatforrást. A Front Matter 10.14 a megnyitott adatűrlap sémáját külön tárolja, ezért a beállításfrissítés önmagában nem frissíti a már megnyitott űrlapot. Előtte mentsd az esetleges űrlapmódosításokat. Szükség esetén: **Developer: Reload Window**, majd nyisd meg újra a **Data → Hírek** nézetet.
+
+Ez az aktuális tanév híreinek csoportosítása, nem tanévváltás: a hír a saját tanévi fájljaiban marad. A `news-older-ps` és `news-older-bs` partial az oldal `year` mezőjéből választja a szövegfájlt. Teljes tanévi archív oldal készítésekor a hírfolyam mellett a régebbi hírek harmonikáját is vedd át, a megfelelő `newsData` paraméterrel.

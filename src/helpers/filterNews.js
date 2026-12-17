@@ -141,6 +141,8 @@ module.exports = function (schoolKey, options) {
         const olderItems = []
 
         rightColumnData.forEach((item) => {
+            // Flat dashboard records stay in the same list when archived.
+            if (item.placement === 'Régebbi hírek') olderItems.push(item)
             // Check if this item has an "older" array
             // The older array can be:
             // 1. At the top level: item.older
@@ -233,6 +235,7 @@ module.exports = function (schoolKey, options) {
     } else {
         // Normal mode: filter top-level news items
         filteredItems = rightColumnData
+            .filter((item) => item.placement !== 'Régebbi hírek')
             .map(normalizeSchoolSelection)
             .map((item, index) => {
                 // Determine the item structure and filter by school

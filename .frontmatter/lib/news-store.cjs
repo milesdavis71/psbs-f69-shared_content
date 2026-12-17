@@ -57,6 +57,8 @@ function validateModel(root, config, sourceId, model) {
         }
         record[field] = value.trim()
     }
+    record.placement = model?.placement?.trim() || 'Hírfolyam'
+    if (!['Hírfolyam', 'Régebbi hírek'].includes(record.placement)) throw new Error('Érvénytelen hírhely.')
     if (!['ps', 'bs', 'common'].includes(record.site)) throw new Error('Érvénytelen iskola.')
     if (!['left', 'center', 'right'].includes(record.align)) throw new Error('Érvénytelen képigazítás.')
     const folder = config['frontMatter.content.publicFolder']
